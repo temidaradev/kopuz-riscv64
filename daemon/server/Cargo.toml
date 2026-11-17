@@ -71,9 +71,12 @@ rookie = "0.5"
 # mints PoTokens, sharing one V8; versions (incl. the deno_core lock) live in
 # the workspace manifest. sqlx reads a Gecko sign-in profile's cookies.sqlite,
 # which is unencrypted (NOT rusqlite — that would double-link libsqlite3).
-[target.'cfg(not(target_os = "android"))'.dependencies]
+# No V8 build for riscv64 either: it uses the same subprocess JS engine as Android.
+[target.'cfg(not(any(target_os = "android", target_arch = "riscv64")))'.dependencies]
 deno_core = { workspace = true }
 rustypipe-botguard = { workspace = true }
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
 sqlx = { workspace = true, features = ["runtime-tokio", "sqlite"] }
 
 # Hands the DevTools pipe ends to a browser as fds 3 and 4.

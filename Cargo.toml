@@ -223,3 +223,4 @@ panic = "unwind"
 # Vendored for the GPUI frontend: the gpui-pre snapshot of zed's gpui_linux.
 [patch.crates-io]
 gpui-pre-linux = { path = "vendor/gpui-pre-linux" }
+gpui-pre-wgpu = { path = "vendor/gpui-pre-wgpu" }

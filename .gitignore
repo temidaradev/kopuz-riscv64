@@ -33,3 +33,4 @@ docs/daemon-split-plan.md
 # Python bytecode
 __pycache__/
 *.pyc
+riscv64/sysroot/

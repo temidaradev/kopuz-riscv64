@@ -55,3 +55,7 @@ client = { workspace = true }
 tempfile = { workspace = true }
 async-trait = { workspace = true }
 radio = { workspace = true }
+
+# Debian bookworm-era SQLite (3.40) lacks unhex(), which migrations use; bundle a current one.
+[target.'cfg(target_arch = "riscv64")'.dependencies]
+libsqlite3-sys = { version = "0.28", features = ["bundled"] }
