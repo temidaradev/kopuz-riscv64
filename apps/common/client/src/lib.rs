@@ -17,6 +17,8 @@
 //! Playback mutations use typed unary RPCs. `events()` owns a reattaching
 //! server-streaming subscription.
 
+pub mod launch;
+
 use std::path::{Path, PathBuf};
 
 use api::{
@@ -173,6 +175,11 @@ impl api::PlayerApi for GrpcApi {
                     .set_muted(Request::new(proto::SetMuted { muted }))
                     .await
             }
+            PlayerCommand::SetSpeed { speed } => {
+                self.client()
+                    .set_speed(Request::new(proto::SetSpeed { speed }))
+                    .await
+            }
             PlayerCommand::SetMode { shuffle, loop_mode } => {
                 self.client()
                     .set_mode(Request::new(proto::SetMode {
@@ -192,6 +199,7 @@ impl api::PlayerApi for GrpcApi {
         .map_err(wire_error)?;
         Ok(CommandAck {
             rev: response.get_ref().rev,
+            basis: None,
         })
     }
 
@@ -221,6 +229,7 @@ impl api::PlayerApi for GrpcApi {
             .map_err(wire_error)?;
         Ok(CommandAck {
             rev: ack.get_ref().rev,
+            basis: convert::mix_basis_from_proto(ack.get_ref().basis),
         })
     }
 
@@ -232,6 +241,7 @@ impl api::PlayerApi for GrpcApi {
             .map_err(wire_error)?;
         Ok(CommandAck {
             rev: ack.get_ref().rev,
+            basis: None,
         })
     }
 
@@ -265,6 +275,20 @@ impl api::PlayerApi for GrpcApi {
             .await
             .map_err(wire_error)?;
         Ok(())
+    }
+
+    async fn output_devices(&self) -> Result<Vec<api::OutputDevice>, ApiError> {
+        let list = self
+            .client()
+            .get_output_devices(Request::new(proto::GetOutputDevicesRequest {}))
+            .await
+            .map_err(wire_error)?;
+        Ok(list
+            .get_ref()
+            .devices
+            .iter()
+            .map(convert::output_device_from_proto)
+            .collect())
     }
 
     async fn open_listen_link(&self, link: String) -> Result<(), ApiError> {
@@ -339,6 +363,19 @@ impl api::LibraryApi for GrpcApi {
             .await
             .map_err(wire_error)?;
         Ok(convert::album_page_from_proto(albums.get_ref()))
+    }
+
+    async fn artist_info(&self, artist: String) -> Result<Option<api::ArtistInfoView>, ApiError> {
+        let response = self
+            .client()
+            .get_artist_info(Request::new(proto::ArtistRequest { key: artist }))
+            .await
+            .map_err(wire_error)?;
+        Ok(response
+            .get_ref()
+            .about
+            .as_ref()
+            .map(convert::artist_about_from_proto))
     }
 
     async fn album(&self, id: String) -> Result<Option<api::AlbumInfo>, ApiError> {
@@ -676,6 +713,17 @@ impl api::LibraryApi for GrpcApi {
         Ok(())
     }
 
+    async fn set_star_rating(&self, key: String, stars: u8) -> Result<(), ApiError> {
+        self.client()
+            .set_star_rating(Request::new(proto::StarRatingRequest {
+                key,
+                stars: u32::from(stars),
+            }))
+            .await
+            .map_err(wire_error)?;
+        Ok(())
+    }
+
     async fn dont_recommend(&self, key: String) -> Result<(), ApiError> {
         self.client()
             .dont_recommend(Request::new(proto::DontRecommendRequest { key }))
@@ -738,6 +786,61 @@ impl api::LibraryApi for GrpcApi {
             .await
             .map_err(wire_error)?;
         Ok(convert::lyrics_from_proto(lyrics.get_ref()))
+    }
+
+    async fn similar_artists(&self, name: String) -> Result<Vec<api::SimilarArtist>, ApiError> {
+        let answer = self
+            .client()
+            .get_similar_artists(Request::new(proto::SimilarArtistsRequest { name }))
+            .await
+            .map_err(wire_error)?
+            .into_inner();
+        Ok(answer
+            .artists
+            .into_iter()
+            .map(|artist| api::SimilarArtist {
+                name: artist.name,
+                key: artist.key,
+            })
+            .collect())
+    }
+
+    async fn listening_stats(&self, days: Option<u32>) -> Result<api::ListeningStats, ApiError> {
+        let stats = self
+            .client()
+            .get_listening_stats(Request::new(proto::ListeningStatsRequest { days }))
+            .await
+            .map_err(wire_error)?
+            .into_inner();
+        let ranked = |ranked: proto::Ranked| api::Ranked {
+            name: ranked.name,
+            detail: ranked.detail,
+            plays: ranked.plays,
+        };
+        Ok(api::ListeningStats {
+            plays: stats.plays,
+            seconds: stats.seconds,
+            tracks: stats
+                .tracks
+                .into_iter()
+                .map(|track| api::RankedTrack {
+                    key: track.key,
+                    title: track.title,
+                    artist: track.artist,
+                    plays: track.plays,
+                })
+                .collect(),
+            artists: stats.artists.into_iter().map(ranked).collect(),
+            albums: stats.albums.into_iter().map(ranked).collect(),
+            days: stats
+                .days
+                .into_iter()
+                .map(|day| api::DayPlays {
+                    day: day.day,
+                    plays: day.plays,
+                })
+                .collect(),
+        })
     }
 
     async fn stats(&self) -> Result<api::StatsView, ApiError> {
@@ -917,6 +1020,57 @@ impl api::PluginApi for GrpcApi {
             .await
             .map_err(wire_error)?;
         Ok(())
+    }
+
+    async fn plugin_actions(&self) -> Result<Vec<api::PluginAction>, ApiError> {
+        let list = self
+            .client()
+            .get_plugin_actions(Request::new(proto::GetPluginActionsRequest {}))
+            .await
+            .map_err(wire_error)?;
+        Ok(convert::plugin_actions_from_proto(list.get_ref()))
+    }
+
+    async fn run_plugin_action(
+        &self,
+        plugin: String,
+        id: String,
+        target: api::ActionTarget,
+        input: Option<String>,
+    ) -> Result<Option<String>, ApiError> {
+        let answer = self
+            .client()
+            .run_plugin_action(Request::new(convert::run_plugin_action_to_proto(
+                plugin, id, target, input,
+            )))
+            .await
+            .map_err(wire_error)?;
+        Ok(answer.into_inner().message)
+    }
+
+    async fn plugin_panels(&self) -> Result<Vec<api::PluginPanel>, ApiError> {
+        let list = self
+            .client()
+            .get_plugin_panels(Request::new(proto::GetPluginPanelsRequest {}))
+            .await
+            .map_err(wire_error)?;
+        Ok(convert::plugin_panels_from_proto(list.get_ref()))
+    }
+
+    async fn render_plugin_panel(
+        &self,
+        plugin: String,
+        id: String,
+        target: api::PanelTarget,
+    ) -> Result<Vec<api::PanelBlock>, ApiError> {
+        let blocks = self
+            .client()
+            .render_plugin_panel(Request::new(convert::render_plugin_panel_to_proto(
+                plugin, id, target,
+            )))
+            .await
+            .map_err(wire_error)?;
+        Ok(convert::panel_blocks_from_proto(blocks.get_ref()))
     }
 }
 
@@ -1243,6 +1397,32 @@ impl api::PlaylistApi for GrpcApi {
             .await
             .map_err(wire_error)?;
         Ok(id.into_inner().id)
+    }
+
+    async fn import_external_playlist(
+        &self,
+        source: api::ExternalPlaylist,
+    ) -> Result<api::PlaylistImport, ApiError> {
+        use proto::import_external_playlist_request::Source;
+        let source = match source {
+            api::ExternalPlaylist::Link(link) => Source::Link(link),
+            api::ExternalPlaylist::Csv { name, text } => {
+                Source::Csv(proto::CsvPlaylist { name, text })
+            }
+        };
+        let import = self
+            .client()
+            .import_external_playlist(Request::new(proto::ImportExternalPlaylistRequest {
+                source: Some(source),
+            }))
+            .await
+            .map_err(wire_error)?
+            .into_inner();
+        Ok(api::PlaylistImport {
+            id: import.id,
+            matched: import.matched,
+            missing: import.missing,
+        })
     }
 
     async fn import_playlist(
@@ -1759,6 +1939,41 @@ impl api::SourceApi for GrpcApi {
         Ok(())
     }
 
+    async fn integration_panels(&self) -> Result<Vec<api::IntegrationPanel>, ApiError> {
+        let list = self
+            .client()
+            .get_integration_panels(Request::new(proto::GetIntegrationPanelsRequest {}))
+            .await
+            .map_err(wire_error)?;
+        Ok(list
+            .get_ref()
+            .panels
+            .iter()
+            .map(convert::integration_panel_from_proto)
+            .collect())
+    }
+
+    async fn act_on_integration(
+        &self,
+        id: String,
+        section: String,
+        control: String,
+        value: f32,
+        text: String,
+    ) -> Result<(), ApiError> {
+        self.client()
+            .act_on_integration(Request::new(proto::ActOnIntegrationRequest {
+                id,
+                section,
+                control,
+                value,
+                text,
+            }))
+            .await
+            .map_err(wire_error)?;
+        Ok(())
+    }
+
     async fn authenticate_integration(&self, id: String) -> Result<api::IntegrationInfo, ApiError> {
         let info = self
             .client()
@@ -1795,5 +2010,358 @@ impl api::SourceApi for GrpcApi {
             .await
             .map_err(wire_error)?;
         Ok(convert::integration_info_from_proto(info.get_ref()))
+    }
+}
+
+#[async_trait::async_trait]
+impl api::HubApi for GrpcApi {
+    async fn hub_status(&self) -> Result<api::HubStatus, ApiError> {
+        let status = self
+            .client()
+            .get_hub_status(Request::new(proto::GetHubStatusRequest {}))
+            .await
+            .map_err(wire_error)?;
+        Ok(convert::hub_status_from_proto(status.get_ref()))
+    }
+
+    async fn hub_register(
+        &self,
+        email: String,
+        password: String,
+        display_name: String,
+    ) -> Result<api::HubAuthResult, ApiError> {
+        let result = self
+            .client()
+            .hub_register(Request::new(proto::HubRegisterRequest {
+                email,
+                password,
+                display_name,
+            }))
+            .await
+            .map_err(wire_error)?;
+        Ok(convert::hub_auth_result_from_proto(result.get_ref()))
+    }
+
+    async fn hub_login(
+        &self,
+        email: String,
+        password: String,
+    ) -> Result<api::HubAuthResult, ApiError> {
+        let result = self
+            .client()
+            .hub_login(Request::new(proto::HubLoginRequest { email, password }))
+            .await
+            .map_err(wire_error)?;
+        Ok(convert::hub_auth_result_from_proto(result.get_ref()))
+    }
+
+    async fn hub_oauth_login(
+        &self,
+        provider: api::HubOauthProvider,
+    ) -> Result<api::HubAuthResult, ApiError> {
+        let result = self
+            .client()
+            .hub_oauth_login(Request::new(proto::HubOauthLoginRequest {
+                provider: convert::hub_oauth_provider_to_proto(provider) as i32,
+            }))
+            .await
+            .map_err(wire_error)?;
+        Ok(convert::hub_auth_result_from_proto(result.get_ref()))
+    }
+
+    async fn hub_begin_oauth(
+        &self,
+        provider: api::HubOauthProvider,
+        redirect_uri: String,
+        code_challenge: String,
+    ) -> Result<api::HubOauthStart, ApiError> {
+        let start = self
+            .client()
+            .hub_begin_oauth(Request::new(proto::HubBeginOauthRequest {
+                provider: convert::hub_oauth_provider_to_proto(provider) as i32,
+                redirect_uri,
+                code_challenge,
+            }))
+            .await
+            .map_err(wire_error)?;
+        Ok(convert::hub_oauth_start_from_proto(start.get_ref()))
+    }
+
+    async fn hub_complete_oauth(
+        &self,
+        request: api::HubOauthCompleteRequest,
+    ) -> Result<api::HubAuthResult, ApiError> {
+        let result = self
+            .client()
+            .hub_complete_oauth(Request::new(convert::hub_oauth_complete_to_proto(&request)))
+            .await
+            .map_err(wire_error)?;
+        Ok(convert::hub_auth_result_from_proto(result.get_ref()))
+    }
+
+    async fn hub_begin_passkey_registration(
+        &self,
+        passkey_name: String,
+    ) -> Result<api::HubPasskeyChallenge, ApiError> {
+        let challenge = self
+            .client()
+            .hub_begin_passkey_registration(Request::new(
+                proto::HubBeginPasskeyRegistrationRequest { passkey_name },
+            ))
+            .await
+            .map_err(wire_error)?;
+        Ok(convert::hub_passkey_challenge_from_proto(
+            challenge.get_ref(),
+        ))
+    }
+
+    async fn hub_finish_passkey_registration(
+        &self,
+        challenge_id: String,
+        passkey_name: String,
+        credential_json: String,
+    ) -> Result<api::HubPasskeyInfo, ApiError> {
+        let info = self
+            .client()
+            .hub_finish_passkey_registration(Request::new(
+                proto::HubFinishPasskeyRegistrationRequest {
+                    challenge_id,
+                    passkey_name,
+                    credential_json,
+                },
+            ))
+            .await
+            .map_err(wire_error)?;
+        Ok(convert::hub_passkey_info_from_proto(info.get_ref()))
+    }
+
+    async fn hub_begin_passkey_login(
+        &self,
+        email: Option<String>,
+    ) -> Result<api::HubPasskeyChallenge, ApiError> {
+        let challenge = self
+            .client()
+            .hub_begin_passkey_login(Request::new(proto::HubBeginPasskeyLoginRequest { email }))
+            .await
+            .map_err(wire_error)?;
+        Ok(convert::hub_passkey_challenge_from_proto(
+            challenge.get_ref(),
+        ))
+    }
+
+    async fn hub_finish_passkey_login(
+        &self,
+        challenge_id: String,
+        credential_json: String,
+    ) -> Result<api::HubAuthResult, ApiError> {
+        let result = self
+            .client()
+            .hub_finish_passkey_login(Request::new(proto::HubFinishPasskeyLoginRequest {
+                challenge_id,
+                credential_json,
+            }))
+            .await
+            .map_err(wire_error)?;
+        Ok(convert::hub_auth_result_from_proto(result.get_ref()))
+    }
+
+    async fn hub_list_passkeys(&self) -> Result<Vec<api::HubPasskeyInfo>, ApiError> {
+        let list = self
+            .client()
+            .hub_list_passkeys(Request::new(proto::HubListPasskeysRequest {}))
+            .await
+            .map_err(wire_error)?;
+        Ok(list
+            .get_ref()
+            .passkeys
+            .iter()
+            .map(convert::hub_passkey_info_from_proto)
+            .collect())
+    }
+
+    async fn hub_delete_passkey(&self, passkey_id: String) -> Result<(), ApiError> {
+        self.client()
+            .hub_delete_passkey(Request::new(proto::HubDeletePasskeyRequest { passkey_id }))
+            .await
+            .map_err(wire_error)?;
+        Ok(())
+    }
+
+    async fn hub_logout(&self) -> Result<(), ApiError> {
+        self.client()
+            .hub_logout(Request::new(proto::HubLogoutRequest {}))
+            .await
+            .map_err(wire_error)?;
+        Ok(())
+    }
+
+    async fn hub_list_devices(&self) -> Result<Vec<api::HubDeviceInfo>, ApiError> {
+        let list = self
+            .client()
+            .hub_list_devices(Request::new(proto::HubListDevicesRequest {}))
+            .await
+            .map_err(wire_error)?;
+        Ok(list
+            .get_ref()
+            .devices
+            .iter()
+            .map(convert::hub_device_info_from_proto)
+            .collect())
+    }
+
+    async fn hub_revoke_device(&self, device_id: String) -> Result<(), ApiError> {
+        self.client()
+            .hub_revoke_device(Request::new(proto::HubRevokeDeviceRequest { device_id }))
+            .await
+            .map_err(wire_error)?;
+        Ok(())
+    }
+
+    async fn jam_status(&self) -> Result<api::JamStatus, ApiError> {
+        let resp = self
+            .client()
+            .get_jam_status(Request::new(proto::GetJamStatusRequest {}))
+            .await
+            .map_err(wire_error)?
+            .into_inner();
+        Ok(convert::jam_status_from_proto(&resp))
+    }
+
+    async fn jam_create(
+        &self,
+        name: String,
+        policy: api::JamControlPolicy,
+        seed_current_queue: bool,
+    ) -> Result<api::JamRoomState, ApiError> {
+        let resp = self
+            .client()
+            .jam_create(Request::new(proto::JamCreateRequest {
+                name,
+                policy: convert::jam_policy_to_proto(policy) as i32,
+                seed_current_queue,
+            }))
+            .await
+            .map_err(wire_error)?
+            .into_inner();
+        Ok(convert::jam_room_from_proto(&resp))
+    }
+
+    async fn jam_join(&self, invite_code: String) -> Result<api::JamRoomState, ApiError> {
+        let resp = self
+            .client()
+            .jam_join(Request::new(proto::JamJoinRequest { invite_code }))
+            .await
+            .map_err(wire_error)?
+            .into_inner();
+        Ok(convert::jam_room_from_proto(&resp))
+    }
+
+    async fn jam_leave(&self) -> Result<(), ApiError> {
+        self.client()
+            .jam_leave(Request::new(proto::JamLeaveRequest {}))
+            .await
+            .map_err(wire_error)?;
+        Ok(())
+    }
+
+    async fn jam_set_playback(
+        &self,
+        current_index: u32,
+        playing: bool,
+        position_ms: u64,
+    ) -> Result<(), ApiError> {
+        self.client()
+            .jam_set_playback(Request::new(proto::JamSetPlaybackRequest {
+                current_index,
+                playing,
+                position_ms,
+            }))
+            .await
+            .map_err(wire_error)?;
+        Ok(())
+    }
+
+    async fn jam_enqueue(&self, track_keys: Vec<String>, play_next: bool) -> Result<(), ApiError> {
+        self.client()
+            .jam_enqueue(Request::new(proto::JamEnqueueRequest {
+                track_keys,
+                play_next,
+            }))
+            .await
+            .map_err(wire_error)?;
+        Ok(())
+    }
+
+    async fn jam_remove_track(&self, entry_id: String) -> Result<(), ApiError> {
+        self.client()
+            .jam_remove_track(Request::new(proto::JamRemoveTrackRequest { entry_id }))
+            .await
+            .map_err(wire_error)?;
+        Ok(())
+    }
+
+    async fn hub_sync_status(&self) -> Result<api::HubSyncStatus, ApiError> {
+        let resp = self
+            .client()
+            .get_hub_sync_status(Request::new(proto::GetHubSyncStatusRequest {}))
+            .await
+            .map_err(wire_error)?
+            .into_inner();
+        Ok(convert::hub_sync_status_from_proto(&resp))
+    }
+
+    async fn hub_sync_now(&self) -> Result<api::HubSyncStatus, ApiError> {
+        let resp = self
+            .client()
+            .hub_sync_now(Request::new(proto::HubSyncNowRequest {}))
+            .await
+            .map_err(wire_error)?
+            .into_inner();
+        Ok(convert::hub_sync_status_from_proto(&resp))
+    }
+
+    async fn hub_account_key_status(&self) -> Result<api::HubAccountKeyStatus, ApiError> {
+        let resp = self
+            .client()
+            .get_hub_account_key_status(Request::new(proto::GetHubAccountKeyStatusRequest {}))
+            .await
+            .map_err(wire_error)?
+            .into_inner();
+        Ok(convert::hub_account_key_status_from_proto(&resp))
+    }
+
+    async fn hub_create_account_key(&self) -> Result<api::HubAccountKeyStatus, ApiError> {
+        let resp = self
+            .client()
+            .create_hub_account_key(Request::new(proto::CreateHubAccountKeyRequest {}))
+            .await
+            .map_err(wire_error)?
+            .into_inner();
+        Ok(convert::hub_account_key_status_from_proto(&resp))
+    }
+
+    async fn hub_import_account_key(
+        &self,
+        code: String,
+    ) -> Result<api::HubAccountKeyStatus, ApiError> {
+        let resp = self
+            .client()
+            .import_hub_account_key(Request::new(proto::ImportHubAccountKeyRequest {
+                recovery_code: code,
+            }))
+            .await
+            .map_err(wire_error)?
+            .into_inner();
+        Ok(convert::hub_account_key_status_from_proto(&resp))
+    }
+
+    async fn hub_export_account_key(&self) -> Result<String, ApiError> {
+        let resp = self
+            .client()
+            .export_hub_account_key(Request::new(proto::ExportHubAccountKeyRequest {}))
+            .await
+            .map_err(wire_error)?
+            .into_inner();
+        Ok(resp.recovery_code)
     }
 }

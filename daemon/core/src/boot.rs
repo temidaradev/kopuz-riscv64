@@ -80,7 +80,7 @@ async fn open_database(path: &Path) -> Result<db::Db, Box<dyn std::error::Error>
 /// has to descend from the one that initialised it, and the runtime's workers
 /// are the ancestors of everything the core spawns.
 pub fn prepare_thread() {
-    #[cfg(not(any(target_os = "android", target_arch = "riscv64")))]
+    #[cfg(not(target_os = "android"))]
     server::ytmusic::ensure_v8_platform();
 }
 
@@ -113,6 +113,7 @@ pub async fn assemble(args: &CoreArgs) -> Result<Core, Box<dyn std::error::Error
         db::legacy::migrate_json_store(&database, &db::config_dir()).await;
     }
     let data_dir = db_path.parent().unwrap_or_else(|| Path::new("."));
+    server::lyrics::romanize::set_dictionary_dir(data_dir.join("dictionaries"));
     // Installed plugins live beside the library they serve, so a debug build's
     // separate database gets separate plugins too.
     let plugin_dir = std::env::var_os("KOPUZ_PLUGIN_DIR")
@@ -130,7 +131,10 @@ pub async fn assemble(args: &CoreArgs) -> Result<Core, Box<dyn std::error::Error
     let cache_changed = cache.changed();
     let offline = crate::OfflineIndex::load(&database)
         .await?
-        .with_cache(cache);
+        .with_cache(cache)
+        .with_mix_ahead(crate::mix_ahead::MixAhead::open(
+            crate::mix_ahead::default_dir(),
+        ));
     // Before anything below starts reaching the network.
     offline.set_offline_mode(args.offline);
     let downloads_pruned = offline.pruned();
@@ -152,7 +156,6 @@ pub async fn assemble(args: &CoreArgs) -> Result<Core, Box<dyn std::error::Error
         sources.active.clone(),
         station_registry.clone(),
         cover_cache,
-        credentials.clone(),
     ));
     server::ytmusic::player::init_tier_store(database.clone());
     db::cache::init(database.clone());
@@ -214,7 +217,12 @@ pub async fn assemble(args: &CoreArgs) -> Result<Core, Box<dyn std::error::Error
     crate::os_media::spawn(&session);
     crate::integrations::spawn_jellyfin_reporter(
         &session,
-        active_source.clone(),
+        database.clone(),
+        session.sources_watch(),
+    );
+    crate::remote_control::spawn_jellyfin_remote(
+        &session,
+        library.clone(),
         session.sources_watch(),
     );
     crate::integrations::spawn_youtube_reporter(
@@ -343,6 +351,28 @@ pub async fn assemble(args: &CoreArgs) -> Result<Core, Box<dyn std::error::Error
     let spotify = crate::SpotifySink::new(session.clone(), sources.clone());
     session.set_external_sink(spotify.clone());
     spotify.spawn_discovery();
+    let jellyfin_remote = crate::JellyfinSink::new(session.clone());
+    let subsonic_jukebox = crate::SubsonicJukeboxSink::new(session.clone());
+    let hub = crate::HubService::new(config_service.clone(), credentials.clone(), session.clone());
+    let hub_remote = crate::HubRemoteSink::new(hub.clone(), session.clone());
+    let hub_jam = crate::HubJamService::new(
+        hub.clone(),
+        session.clone(),
+        library.clone(),
+        catalog.clone(),
+    );
+    let hub_sync = crate::HubSyncService::new(hub.clone(), database.clone(), session.clone());
+    hub_sync.spawn();
+    crate::hub::remote::spawn_hub_remote(
+        hub.clone(),
+        session.clone(),
+        library.clone(),
+        catalog.clone(),
+    );
+    let integrations =
+        crate::IntegrationService::new(config_service_for_api, credentials, presence_pause);
+    let plugin_integrations = Arc::clone(integrations.plugins());
+    library.attach_plugins(&plugin_integrations);
     let api = Arc::new(
         LocalApi::new(session.clone())
             .with_library(library.clone())
@@ -359,14 +389,29 @@ pub async fn assemble(args: &CoreArgs) -> Result<Core, Box<dyn std::error::Error
             .with_sources(sources.clone())
             .with_downloader(downloader)
             .with_spotify(spotify)
+            .with_external_controller(config::MusicService::Jellyfin, jellyfin_remote)
+            .with_external_controller(config::MusicService::Subsonic, subsonic_jukebox.clone())
+            .with_external_controller(config::MusicService::Custom, subsonic_jukebox)
             .with_video(crate::VideoService::new(database.clone(), session.clone()))
-            .with_integrations(crate::IntegrationService::new(
-                config_service_for_api,
-                credentials,
-                presence_pause,
-            )),
+            .with_integrations(integrations)
+            .with_hub(hub)
+            .with_hub_remote(hub_remote)
+            .with_hub_jam(hub_jam)
+            .with_hub_sync(hub_sync),
     );
     api.watch_plugins();
+    plugin_integrations.attach_bridge(Arc::new(crate::plugin_bridge::ApiBridge::new(
+        Arc::downgrade(&api),
+        library.clone(),
+        database.clone(),
+    )));
+    // Only now, so nothing a plugin hears before it can reach kopuz is lost to an integration
+    // opened without the bridge.
+    crate::plugin_listeners::spawn(&session, Arc::clone(&plugin_integrations));
+    crate::plugin_audio::spawn(session.audio_meter(), Arc::clone(&plugin_integrations));
+    crate::plugin_ticks::spawn(Arc::clone(&plugin_integrations));
+    #[cfg(target_os = "android")]
+    crate::android_auto::spawn(api.clone());
 
     Ok(Core {
         api,

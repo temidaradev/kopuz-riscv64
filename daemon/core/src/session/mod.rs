@@ -11,7 +11,10 @@ use api::{
     PlayerCommand, PlayerState, PositionAnchor, QueueContext, QueueEdit, QueueItem, QueueMode,
     QueueSummary, QueueWindow, SetQueueRequest,
 };
-use player::engine::{Event as EngineEvent, Phase as EnginePhase, SourceFactory, Transition};
+use player::engine::{
+    Event as EngineEvent, IncomingMix, LeadingSilence, Phase as EnginePhase, SourceFactory,
+    Transition,
+};
 use player::player::{LoadArgs, NowPlayingMeta, Player, PlayerInitError};
 use reader::Track;
 use server::playback_ref::{PlaybackItemRef, ResolvedStreamRef};
@@ -22,10 +25,13 @@ use tokio::task::JoinHandle;
 use crate::playback::{NetworkStream, network_factory};
 use crate::queue_model::{NextOutcome, QueueModel};
 
+mod ahead;
 mod load;
+mod mix_plan;
 mod origin;
 mod radio_feed;
 mod reconciler;
+mod smart_fade;
 mod stations;
 mod versions;
 pub(crate) use stations::has_unrecorded_station;
@@ -40,6 +46,8 @@ const MATERIALIZE_TIMEOUT: Duration = Duration::from_secs(30);
 const PERSIST_INTERVAL: Duration = Duration::from_secs(5);
 const REMOTE_PUSH_TIMEOUT: Duration = Duration::from_secs(3);
 const PROGRESS_STEP_SECS: u64 = 5;
+/// How much of the queue a radio plugin is told of, so it can leave it out.
+const RADIO_RECENT: usize = 50;
 
 /// The queue as `api::QueueSnapshot` reports it: tracks in play order, `position` a play-order index.
 #[derive(Debug, Clone, Default)]
@@ -64,6 +72,29 @@ pub trait QueueMaterializer: Send + Sync {
 
     async fn more_radio(&self, _cursor: &str) -> Result<RadioPage, ApiError> {
         Ok(RadioPage::default())
+    }
+
+    /// What a plugin would play after `seed` once the queue runs out; nothing
+    /// when no plugin provides radio. `recent` is the queue's keys, newest last.
+    async fn plugin_radio(&self, _seed: &str, _recent: &[String]) -> Vec<Track> {
+        Vec::new()
+    }
+
+    /// The plugins' plan for going from the track `outgoing` into `incoming`,
+    /// and when to ask again; no plan when no plugin provides transitions,
+    /// and the crossfade plays.
+    async fn plugin_transition(
+        &self,
+        _outgoing: &str,
+        _incoming: &str,
+    ) -> crate::transition::TransitionAnswer {
+        crate::transition::TransitionAnswer::default()
+    }
+
+    /// Whether a transition plugin that reads audio is on. It has nothing to
+    /// plan from until both tracks are files on disk.
+    fn plugin_reads_audio(&self) -> bool {
+        false
     }
 
     /// Make a restored queue's rows addressable by key, since some were listed once and never stored.
@@ -202,6 +233,13 @@ async fn write_remote_queue(
     }
 }
 
+fn api_basis(basis: server::source::MixBasis) -> api::MixBasis {
+    match basis {
+        server::source::MixBasis::Sonic => api::MixBasis::Sonic,
+        server::source::MixBasis::Metadata => api::MixBasis::Metadata,
+    }
+}
+
 pub type FactoryOverride = Arc<dyn Fn(&Track) -> Option<SourceFactory> + Send + Sync>;
 
 enum SessionCmd {
@@ -283,6 +321,19 @@ enum SessionCmd {
         uid: String,
         counterpart: Box<reader::Counterpart>,
     },
+    /// What the transition plugins planned for mixing `pair` while session `token` played.
+    MixPlanned {
+        token: u64,
+        revision: u64,
+        pair: mix_plan::Pair,
+        answer: Box<crate::transition::TransitionAnswer>,
+    },
+    /// The plugins asked to be asked about `pair` again.
+    MixAskAgain {
+        pair: mix_plan::Pair,
+    },
+    /// A song fetched ahead of a mix is on disk; the pair waiting for it can be asked.
+    MixAheadReady,
 }
 
 #[derive(Clone)]
@@ -294,6 +345,7 @@ pub struct SessionHandle {
     events: broadcast::Sender<ApiEvent>,
     materializer: Arc<dyn QueueMaterializer>,
     offline: crate::offline::OfflineIndex,
+    meter: Arc<player::meter::AudioMeter>,
 }
 
 impl SessionHandle {
@@ -301,7 +353,8 @@ impl SessionHandle {
         materializer: Arc<dyn QueueMaterializer>,
         services: PlaybackServices,
     ) -> Result<Self, PlayerInitError> {
-        let player = Player::try_new()?;
+        let playback = &services.settings.playback;
+        let player = Player::try_new_on(playback.output_device.clone(), playback.exclusive_output)?;
         Ok(Self::spawn_with_player(materializer, player, services))
     }
 
@@ -324,6 +377,7 @@ impl SessionHandle {
         let (settings_tx, settings_rx) = watch::channel(services.settings.clone());
         let (sources_tx, sources_rx) = watch::channel(services.sources.clone());
         let engine_events = player.subscribe();
+        let meter = player.audio_meter();
         let volume = services.volume.clamp(0.0, 1.0);
         player.set_volume(if services.muted { 0.0 } else { volume });
         player.set_channel_mode(services.settings.playback.channel_mode);
@@ -363,6 +417,7 @@ impl SessionHandle {
             rev: 0,
             queue_rev: 0,
             volume,
+            speed: 1.0,
             muted: services.muted,
             origin: None,
             epoch: Instant::now(),
@@ -392,6 +447,7 @@ impl SessionHandle {
             cmd_tx: cmd_tx.clone(),
             factory_override,
             counterparts: std::collections::HashMap::new(),
+            mixes: mix_plan::MixPlans::default(),
         };
         // A fresh start is not a clear, and must not wipe what another device saved before the boot adopt reads it.
         session.remote_loaded = Some(session.remote_mark());
@@ -405,7 +461,13 @@ impl SessionHandle {
             events,
             materializer,
             offline: services.offline,
+            meter,
         }
+    }
+
+    /// What the output plays, measured while something wants it.
+    pub fn audio_meter(&self) -> Arc<player::meter::AudioMeter> {
+        Arc::clone(&self.meter)
     }
 
     /// Test and diagnostic seam: every load resolves through the given
@@ -792,6 +854,7 @@ struct Session {
     /// The level unmuting returns to; the engine plays at zero while `muted`.
     volume: f32,
     muted: bool,
+    speed: f32,
     /// The container the queue was built from; None for a raw track list.
     origin: Option<QueueContext>,
     epoch: Instant,
@@ -830,6 +893,7 @@ struct Session {
     factory_override: Option<FactoryOverride>,
     /// The source's answer per track, `None` included, so a requeued track is not asked twice.
     counterparts: std::collections::HashMap<String, Option<reader::Counterpart>>,
+    mixes: mix_plan::MixPlans,
 }
 
 impl Session {
@@ -945,7 +1009,7 @@ impl Session {
             } => self.handle_autoplay_radio(queue_rev, &seed, result, state_tx),
             SessionCmd::PreviewEqualizer(equalizer) => self.player.set_equalizer(equalizer),
             SessionCmd::PreviewReplayGain(replay_gain) => self.player.set_replay_gain(replay_gain),
-            SessionCmd::Emit(event) => self.emit(*event),
+            SessionCmd::Emit(event) => self.relay(*event),
             SessionCmd::AttachExternal(player) => {
                 self.attach_external_now(player);
                 self.publish(state_tx, false);
@@ -1050,6 +1114,17 @@ impl Session {
                     self.publish(state_tx, true);
                 }
             }
+            SessionCmd::MixPlanned {
+                token,
+                revision,
+                pair,
+                answer,
+            } => self.handle_mix_planned(token, revision, pair, *answer, state_tx),
+            SessionCmd::MixAskAgain { pair } => self.ask_mix_again(pair),
+            SessionCmd::MixAheadReady => {
+                self.prefetch_mix();
+                self.fetch_playing_ahead(self.player.get_position());
+            }
         }
     }
 
@@ -1062,11 +1137,25 @@ impl Session {
         // is playing; while an integration owns playback they go to it, since
         // the engine has nothing to act on. Toggle resolves here because only
         // the daemon knows the current phase.
-        // Next and previous are the queue's, whoever is playing: an
-        // integration holds one track and knows nothing about what follows it.
-        if self.external.is_some()
-            && !matches!(command, PlayerCommand::Next | PlayerCommand::Previous)
-        {
+        // Next and previous stay with Kopuz's queue when it owns a multi-track
+        // queue matching what is playing, and otherwise forward to a remote
+        // player that manages its own queue (such as a Jellyfin session).
+        let forward_to_external = if let Some(ext) = self.external.as_ref() {
+            if matches!(command, PlayerCommand::Next | PlayerCommand::Previous) {
+                let local_queue_drives = self.model.len() > 1
+                    && self.model.current_track().is_some_and(|local| {
+                        ext.track
+                            .as_ref()
+                            .is_none_or(|remote| remote.id.key() == local.id.key())
+                    });
+                ext.player.has_remote_queue() && !local_queue_drives
+            } else {
+                true
+            }
+        } else {
+            false
+        };
+        if forward_to_external {
             let command = match command {
                 PlayerCommand::Toggle if self.phase == ApiPhase::Playing => PlayerCommand::Pause,
                 PlayerCommand::Toggle => PlayerCommand::Play,
@@ -1121,6 +1210,12 @@ impl Session {
             PlayerCommand::SetMuted { muted } => {
                 self.muted = muted;
                 self.player.set_volume(self.output_volume());
+            }
+            PlayerCommand::SetSpeed { speed } => {
+                self.speed = speed.clamp(0.5, 2.0);
+                self.player.set_speed(self.speed);
+                let playing = self.phase == ApiPhase::Playing;
+                self.publish_position_anchor(state_tx, None, None, playing);
             }
             PlayerCommand::SetVersion { version } => {
                 queue_changed = self.set_version(version, state_tx)?;
@@ -1230,7 +1325,10 @@ impl Session {
             QueueEdit::ClearUpcoming => {
                 let from = self.upcoming_from();
                 if !self.model.clear_from(from) {
-                    return Ok(CommandAck { rev: self.rev });
+                    return Ok(CommandAck {
+                        rev: self.rev,
+                        basis: None,
+                    });
                 }
                 self.rearm_gapless();
                 Ok(self.publish(state_tx, true))
@@ -1239,7 +1337,10 @@ impl Session {
                 let from = self.upcoming_from();
                 if keys.is_empty() {
                     if !self.model.clear_from(from) {
-                        return Ok(CommandAck { rev: self.rev });
+                        return Ok(CommandAck {
+                            rev: self.rev,
+                            basis: None,
+                        });
                     }
                     self.rearm_gapless();
                     return Ok(self.publish(state_tx, true));
@@ -1252,7 +1353,10 @@ impl Session {
             QueueEdit::ShuffleUpcoming => {
                 let from = self.upcoming_from();
                 if len <= from + 1 {
-                    return Ok(CommandAck { rev: self.rev });
+                    return Ok(CommandAck {
+                        rev: self.rev,
+                        basis: None,
+                    });
                 }
                 self.model.shuffle_from(from);
                 self.rearm_gapless();
@@ -1357,7 +1461,11 @@ impl Session {
         }
         // Bounded so a hanging materializer (a slow source resolve) cannot
         // wedge the whole session command loop.
-        let RadioPage { tracks, more } = tokio::time::timeout(
+        let RadioPage {
+            tracks,
+            more,
+            basis,
+        } = tokio::time::timeout(
             MATERIALIZE_TIMEOUT,
             self.materializer.materialize_queue(&request.context),
         )
@@ -1428,7 +1536,9 @@ impl Session {
         if request.mode != QueueMode::Replace && was_empty && !self.model.is_empty() {
             self.origin = origin;
         }
-        Ok(self.publish(state_tx, true))
+        let mut ack = self.publish(state_tx, true);
+        ack.basis = basis.map(api_basis);
+        Ok(ack)
     }
 
     /// A radio seeded from the song already playing grows around it instead of starting it over.
@@ -1549,6 +1659,8 @@ impl Session {
 
     /// Keep the song after this one in the offline cache ahead of time, in play order, so shuffle's.
     pub(super) fn prefetch_next(&mut self) {
+        self.prefetch_mix();
+        self.fetch_mix_ahead();
         let cache = self.offline.cache().clone();
         if !cache.enabled()
             || self.offline.offline_mode()
@@ -1587,14 +1699,14 @@ impl Session {
     }
 
     /// The mix is a network round trip, so it is fetched off the actor and
-    /// lands as a command.
+    /// lands as a command. A plugin that provides radio is asked first, since
+    /// the person turned it on; the source's own radio is the fallback.
     fn start_autoplay(&mut self) {
         let radio = self
             .active_source
             .as_ref()
             .is_some_and(|source| source.capabilities().radio.track);
         if !self.settings.playback.autoplay_radio
-            || !radio
             || self.offline.offline_mode()
             || self.current_track_is_radio()
             || self
@@ -1611,10 +1723,32 @@ impl Session {
         else {
             return;
         };
+        // In the order it played, which shuffle makes other than the queue's own.
+        let items = self.model.items();
+        let order: Vec<usize> = match self.model.shuffle() && !self.model.shuffle_order().is_empty()
+        {
+            true => self.model.shuffle_order().to_vec(),
+            false => (0..items.len()).collect(),
+        };
+        let played: Vec<String> = order
+            .iter()
+            .filter_map(|&index| items.get(index))
+            .map(|track| track.id.key().into_owned())
+            .collect();
+        let recent = played[played.len().saturating_sub(RADIO_RECENT)..].to_vec();
         let materializer = self.materializer.clone();
         let tx = self.cmd_tx.clone();
         let queue_rev = self.queue_rev;
         self.autoplay_task = Some(tokio::spawn(async move {
+            let from_plugin = materializer.plugin_radio(&seed, &recent).await;
+            if !from_plugin.is_empty() || !radio {
+                let _ = tx.send(SessionCmd::AutoplayRadio {
+                    queue_rev,
+                    seed,
+                    result: Ok(RadioPage::last(from_plugin)),
+                });
+                return;
+            }
             let context = QueueContext::TrackRadio { key: seed.clone() };
             let result = match tokio::time::timeout(
                 MATERIALIZE_TIMEOUT,
@@ -1699,7 +1833,11 @@ impl Session {
         if self.settings.playback.back_behavior == config::BackBehavior::RewindThenPrev
             && self.displayed_position().as_secs() > 3
         {
-            let _ = self.seek(0, state_tx);
+            if self.external.is_some() {
+                self.dispatch_external(PlayerCommand::Seek { position_ms: 0 });
+            } else {
+                let _ = self.seek(0, state_tx);
+            }
             return Ok(());
         }
 
@@ -1876,6 +2014,12 @@ impl Session {
                 SettingKey::Playback(PlaybackKey::SampleRateMode) => self
                     .player
                     .set_sample_rate_mode(settings.playback.sample_rate_mode),
+                SettingKey::Playback(PlaybackKey::OutputDevice) => self
+                    .player
+                    .set_output_device(settings.playback.output_device.clone()),
+                SettingKey::Playback(PlaybackKey::ExclusiveOutput) => self
+                    .player
+                    .set_exclusive_output(settings.playback.exclusive_output),
                 SettingKey::Playback(PlaybackKey::DeviceChangeBehavior) => {
                     self.player
                         .set_device_change_behavior(settings.playback.device_change_behavior);
@@ -2035,12 +2179,13 @@ impl Session {
                 PlayerCommand::Play => player.resume().await,
                 PlayerCommand::Pause => player.pause().await,
                 PlayerCommand::Stop => player.stop().await,
+                PlayerCommand::Next => player.next().await,
+                PlayerCommand::Previous => player.previous().await,
                 PlayerCommand::Seek { position_ms } => player.seek(position_ms).await,
                 PlayerCommand::SetVolume { volume } => player.set_volume(volume).await,
-                PlayerCommand::Next
-                | PlayerCommand::Previous
-                | PlayerCommand::Toggle
+                PlayerCommand::Toggle
                 | PlayerCommand::SetMuted { .. }
+                | PlayerCommand::SetSpeed { .. }
                 | PlayerCommand::SetMode { .. }
                 | PlayerCommand::SetVersion { .. } => Ok(()),
             };
@@ -2340,8 +2485,9 @@ impl Session {
 
     /// A track shorter than the preload never reaches the next position event.
     pub(super) fn arm_gapless_now(&mut self) -> bool {
-        let arm =
-            self.should_play_gapless() && self.should_arm_transition(self.player.get_position());
+        let next = self.peek_next_index();
+        let gapless = self.should_play_gapless(next.and_then(|idx| self.model.track_at(idx)));
+        let arm = gapless && self.should_arm_transition(self.player.get_position());
         if arm {
             self.arm_transition();
         }
@@ -2422,6 +2568,9 @@ impl Session {
             task.abort();
         }
         self.player.cancel_pending_load();
+        if let Some((token, _)) = self.mixes.loading {
+            self.drop_mix_plan(token);
+        }
     }
 
     fn allocate_token(&mut self) -> u64 {
@@ -2441,6 +2590,7 @@ impl Session {
         code: api::ErrorCode,
         error: impl std::fmt::Display,
     ) -> bool {
+        self.drop_mix_plan(token);
         let intent = self.intent;
         if intent.token() != token {
             return false;

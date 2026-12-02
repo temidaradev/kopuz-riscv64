@@ -10,7 +10,7 @@ use std::sync::OnceLock;
 
 use tokio::sync::{mpsc, oneshot};
 
-#[cfg(not(any(target_os = "android", target_arch = "riscv64")))]
+#[cfg(not(target_os = "android"))]
 mod runtime;
 
 /// One mint job: the `video_id` to bind the pot to, and a one-shot for the result.
@@ -37,7 +37,7 @@ pub fn is_available() -> bool {
 
 /// Spawn the BotGuard runtime thread once. The channel is registered before the
 /// (slow) V8 boot so racing callers can enqueue immediately. No-op on Android.
-#[cfg(not(any(target_os = "android", target_arch = "riscv64")))]
+#[cfg(not(target_os = "android"))]
 pub fn ensure_started() {
     use std::sync::Once;
     static START: Once = Once::new();
@@ -54,10 +54,10 @@ pub fn ensure_started() {
     });
 }
 
-#[cfg(any(target_os = "android", target_arch = "riscv64"))]
+#[cfg(target_os = "android")]
 pub fn ensure_started() {}
 
-#[cfg(all(test, not(any(target_os = "android", target_arch = "riscv64"))))]
+#[cfg(all(test, not(target_os = "android")))]
 mod tests {
 
     #[tokio::test]

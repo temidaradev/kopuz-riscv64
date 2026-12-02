@@ -49,6 +49,23 @@ impl QueueMaterializer for StubLibrary {
             _ => Err(ApiError::unsupported("stub resolves raw tracks only")),
         }
     }
+
+    // A mix answers with the basis the stub's source claims.
+    async fn materialize_queue(
+        &self,
+        context: &QueueContext,
+    ) -> Result<server::source::RadioPage, ApiError> {
+        let QueueContext::MixRadio { keys } = context else {
+            return Ok(server::source::RadioPage::last(
+                self.materialize(context).await?,
+            ));
+        };
+        Ok(server::source::RadioPage {
+            tracks: keys.iter().map(|key| track(key)).collect(),
+            more: None,
+            basis: Some(server::source::MixBasis::Metadata),
+        })
+    }
 }
 
 fn track(key: &str) -> Track {
@@ -66,6 +83,7 @@ fn track(key: &str) -> Track {
         khz: 44,
         bitrate: 320,
         bit_depth: 0,
+        bpm: None,
         track_number: None,
         disc_number: None,
         musicbrainz_release_id: None,
@@ -179,7 +197,6 @@ async fn spawn_pair() -> Pair {
         config::Source::default(),
         Arc::new(radio::registry::StationRegistry::default()),
         dir.path().join("covers"),
-        credentials.clone(),
     ));
     let player = Player::try_with_sink(Box::new(NullSink::new())).expect("headless player starts");
     let provider: FactoryOverride = Arc::new(|_| Some(wav_factory(6)));
@@ -1050,6 +1067,31 @@ async fn plugins_are_not_installed_or_removed_over_tcp() {
             .await
             .expect_err("uninstall over tcp"),
     );
+}
+
+#[tokio::test]
+async fn a_mix_reports_how_it_was_picked_on_both_transports() {
+    let pair = spawn_pair().await;
+    let request = SetQueueRequest {
+        mode: QueueMode::Replace,
+        context: QueueContext::MixRadio {
+            keys: vec!["/a.wav".into(), "/b.wav".into()],
+        },
+        start_index: None,
+        shuffle: None,
+    };
+
+    let local = pair.local.set_queue(request.clone()).await.expect("local");
+    let wire = pair.wire.set_queue(request).await.expect("wire");
+
+    assert_eq!(local.basis, Some(api::MixBasis::Metadata));
+    assert_eq!(wire.basis, Some(api::MixBasis::Metadata));
+    let plain = pair
+        .wire
+        .set_queue(replace(&["/a.wav"]))
+        .await
+        .expect("plain queue");
+    assert_eq!(plain.basis, None);
 }
 
 #[tokio::test]
@@ -2122,6 +2164,14 @@ async fn artists_are_keyed_by_identity_on_both_transports() {
         assert_eq!(
             detail.info, **ada,
             "the page names the artist the grid does"
+        );
+        assert_eq!(
+            pair.local
+                .artist_info(ada.key.clone())
+                .await
+                .expect("local"),
+            pair.wire.artist_info(ada.key.clone()).await.expect("wire"),
+            "a source without artist info answers none the same way over the wire"
         );
     }
     let linked = adas
@@ -3865,29 +3915,30 @@ async fn integrations_agree_across_transports_and_carry_no_secret() {
 
     let local = pair.local.integrations().await.expect("local integrations");
     assert_eq!(local, pair.wire.integrations().await.expect("wire"));
-    let lastfm = local
+    assert!(local.iter().all(|integration| integration.id != "lastfm"));
+    assert!(local.iter().any(|integration| integration.id == "librefm"));
+    let listenbrainz = local
         .iter()
-        .find(|integration| integration.id == "lastfm")
-        .expect("last.fm is offered");
+        .find(|integration| integration.id == "listenbrainz")
+        .expect("ListenBrainz is offered");
     assert!(
-        !lastfm.configured,
+        !listenbrainz.configured,
         "nothing is connected in a fresh library"
     );
-    assert_eq!(lastfm.connect, api::ConnectKind::WebSignIn);
     assert!(
-        lastfm
+        listenbrainz
             .fields
             .iter()
             .all(|field| matches!(field.kind, api::FieldKind::Secret) && field.value.is_none()),
         "its fields are secrets, and a secret is never sent out: {:?}",
-        lastfm.fields
+        listenbrainz.fields
     );
 
     let updated = pair
         .wire
         .set_integration_settings(
-            "lastfm".to_string(),
-            vec![api::FieldValue::new("api_key", "a-key-nobody-should-see")],
+            "listenbrainz".to_string(),
+            vec![api::FieldValue::new("token", "a-key-nobody-should-see")],
         )
         .await
         .expect("set settings");
@@ -3902,19 +3953,62 @@ async fn integrations_agree_across_transports_and_carry_no_secret() {
         "nor may the settings a client reads: {settings}"
     );
 
+    let removed = pair
+        .local
+        .set_integration_settings("lastfm".to_string(), Vec::new())
+        .await
+        .err()
+        .map(|error| error.code);
+    assert_eq!(removed, Some(api::ErrorCode::NotFound));
     assert_eq!(
-        pair.local
-            .set_integration_settings("nope".to_string(), Vec::new())
-            .await
-            .err()
-            .map(|error| error.code),
+        removed,
         pair.wire
-            .set_integration_settings("nope".to_string(), Vec::new())
+            .set_integration_settings("lastfm".to_string(), Vec::new())
             .await
             .err()
             .map(|error| error.code),
         "an integration this daemon does not have is refused the same way",
     );
+}
+
+/// A built-in integration has no panel, so the list is empty and acting on
+/// an integration this daemon does not run is refused the same way.
+#[tokio::test]
+async fn integration_panels_agree_across_transports() {
+    let pair = spawn_pair().await;
+    let local = pair.local.integration_panels().await.expect("local");
+    assert!(local.is_empty());
+    assert_eq!(local, pair.wire.integration_panels().await.expect("wire"));
+
+    let act = |value: f32| {
+        (
+            "plugin:none".to_string(),
+            String::new(),
+            "on".to_string(),
+            value,
+        )
+    };
+    let (id, section, control, value) = act(1.0);
+    let local = pair
+        .local
+        .act_on_integration(
+            id.clone(),
+            section.clone(),
+            control.clone(),
+            value,
+            String::new(),
+        )
+        .await
+        .err()
+        .map(|error| error.code);
+    assert_eq!(local, Some(api::ErrorCode::NotFound));
+    let wire = pair
+        .wire
+        .act_on_integration(id, section, control, value, String::new())
+        .await
+        .err()
+        .map(|error| error.code);
+    assert_eq!(local, wire);
 }
 
 /// The profile list is read from the daemon's machine, and connecting takes
@@ -3939,7 +4033,8 @@ async fn browser_connect_agrees_across_transports() {
 
     for (id, code) in [
         ("listenbrainz", api::ErrorCode::NotFound),
-        ("lastfm", api::ErrorCode::Unsupported),
+        ("librefm", api::ErrorCode::Unsupported),
+        ("lastfm", api::ErrorCode::NotFound),
     ] {
         let local = pair
             .local

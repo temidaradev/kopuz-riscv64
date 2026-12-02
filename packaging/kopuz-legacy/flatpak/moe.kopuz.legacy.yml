@@ -6,6 +6,8 @@ runtime: org.gnome.Platform
 runtime-version: '49'
 sdk: org.gnome.Sdk
 command: kopuz-legacy
+build-options:
+  libdir: /app/lib
 finish-args:
   - --share=ipc
   - --share=network
@@ -16,6 +18,8 @@ finish-args:
   - --filesystem=xdg-music
   - --filesystem=xdg-download:ro
   - --filesystem=xdg-run/discord-ipc-0
+  - --filesystem=xdg-run/app/com.discordapp.Discord:create
+  - --filesystem=xdg-run/app/dev.vencord.Vesktop:create
   - --filesystem=xdg-run/tray-icon:create
   - --talk-name=org.freedesktop.Notifications
   - --talk-name=org.freedesktop.secrets
@@ -43,7 +47,7 @@ modules:
   - name: kopuz-legacy
     buildsystem: simple
     build-commands:
-      - install -Dm755 -t ${FLATPAK_DEST}/bin usr/bin/kopuz-legacy
+      - install -Dm755 -t ${FLATPAK_DEST}/bin usr/bin/kopuz-legacy usr/bin/kopuzd
       - install -Dm644 moe.kopuz.legacy.desktop ${FLATPAK_DEST}/share/applications/${FLATPAK_ID}.desktop
       - install -Dm644 logo.png ${FLATPAK_DEST}/share/icons/hicolor/256x256/apps/${FLATPAK_ID}.png
     sources:

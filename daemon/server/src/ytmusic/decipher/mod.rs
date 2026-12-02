@@ -34,9 +34,9 @@ use std::time::{Duration, Instant};
 use serde_json::{Value, json};
 use tokio::sync::{mpsc, oneshot};
 
-#[cfg(not(any(target_os = "android", target_arch = "riscv64")))]
+#[cfg(not(target_os = "android"))]
 mod deno_engine;
-#[cfg(not(any(target_os = "android", target_arch = "riscv64")))]
+#[cfg(not(target_os = "android"))]
 pub use deno_engine::DenoCoreEngine;
 
 const LIB: &str = include_str!("solver/lib.min.js");
@@ -73,11 +73,11 @@ pub fn set_engine(engine: Box<dyn JsEngine>) -> Result<(), Box<dyn JsEngine>> {
 fn engine() -> &'static dyn JsEngine {
     ENGINE
         .get_or_init(|| {
-            #[cfg(not(any(target_os = "android", target_arch = "riscv64")))]
+            #[cfg(not(target_os = "android"))]
             {
                 Box::new(DenoCoreEngine::new()) as Box<dyn JsEngine>
             }
-            #[cfg(any(target_os = "android", target_arch = "riscv64"))]
+            #[cfg(target_os = "android")]
             {
                 Box::new(SubprocessEngine) as Box<dyn JsEngine>
             }
@@ -124,7 +124,20 @@ pub async fn deciphered_url(base_js: &str, format: &Value) -> Result<String, Str
 /// doesn't read window.location (verified: decipher works without it).
 fn patched_core() -> String {
     CORE.replace("globalThis.location =", "globalThis.__kopuz_loc =")
+        .replace(PLAYER_FILTER, KEEP_INHERITS)
 }
+
+/// `modifyPlayer`'s filter, which drops every top-level call in the player,
+/// including its class inheritance calls such as `g.z(YD, g.Q)`. Players from
+/// November 2026 build a kept `new YD` that needs them, and fail with
+/// `a.addOnDisposeCallback is not a function`. Unfixed upstream as of 0.8.0
+/// (yt-dlp/ejs#79); drop this once a refreshed solver carries the fix.
+const PLAYER_FILTER: &str = r#"t.body=t.body.filter(e=>"ExpressionStatement"!==e.type||("AssignmentExpression"===e.expression.type||"Literal"===e.expression.type)),t.body}"#;
+
+/// The same filter, also keeping top-level calls to the inheritance helper,
+/// found by its shape (sets `X.prototype.constructor`) since its name changes
+/// between players. Ported from yt-dlp/ejs#80.
+const KEEP_INHERITS: &str = r#"t.body=function(){var k=function(x){return x&&"Identifier"===x.type?x.name:x&&"MemberExpression"===x.type&&!x.computed&&"Identifier"===x.property.type?k(x.object)+"."+x.property.name:null},h=null;for(var s of t.body){if("ExpressionStatement"!==s.type||"AssignmentExpression"!==s.expression.type||"="!==s.expression.operator||"FunctionExpression"!==s.expression.right.type||2!==s.expression.right.params.length)continue;if(s.expression.right.body.body.some(function(q){var l="ExpressionStatement"===q.type&&"AssignmentExpression"===q.expression.type&&q.expression.left;return l&&"MemberExpression"===l.type&&!l.computed&&"Identifier"===l.property.type&&"constructor"===l.property.name&&"MemberExpression"===l.object.type&&!l.object.computed&&"Identifier"===l.object.property.type&&"prototype"===l.object.property.name})&&(h=k(s.expression.left)))break}return t.body.filter(e=>"ExpressionStatement"!==e.type||("AssignmentExpression"===e.expression.type||null!==h&&"CallExpression"===e.expression.type&&k(e.expression.callee)===h||"Literal"===e.expression.type))}(),t.body}"#;
 
 /// The vendored solver itself (`lib` + `jsc`), with no player attached. A
 /// persistent engine runs this once at isolate boot; a subprocess engine gets
@@ -384,11 +397,7 @@ async fn fetch_player_js(video_id: &str) -> Result<(String, u64), String> {
     let raw = str_between(&watch, "\"jsUrl\":\"", "\"")
         .ok_or("no jsUrl in watch page")?
         .replace("\\/", "/");
-    let js_url = if raw.starts_with("http") {
-        raw
-    } else {
-        format!("https://www.youtube.com{raw}")
-    };
+    let js_url = pinned_player_url(&raw);
     let base_js = http
         .get(&js_url)
         .header("User-Agent", WEB_UA)
@@ -408,6 +417,16 @@ async fn fetch_player_js(video_id: &str) -> Result<(String, u64), String> {
         .and_then(|s| s.parse::<u64>().ok())
         .ok_or("no signatureTimestamp in base.js")?;
     Ok((base_js, sts))
+}
+
+fn pinned_player_url(raw: &str) -> String {
+    match str_between(raw, "/s/player/", "/") {
+        Some(id) if !id.is_empty() => {
+            format!("https://www.youtube.com/s/player/{id}/player_ias.vflset/en_US/base.js")
+        }
+        _ if raw.starts_with("http") => raw.to_string(),
+        _ => format!("https://www.youtube.com{raw}"),
+    }
 }
 
 fn str_between<'a>(haystack: &'a str, start: &str, end: &str) -> Option<&'a str> {
@@ -579,6 +598,15 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_inheritance_patch_still_finds_its_filter() {
+        // A refreshed solver that moved this line would silently drop the fix.
+        assert_eq!(CORE.matches(PLAYER_FILTER).count(), 1);
+        let core = patched_core();
+        assert!(!core.contains(PLAYER_FILTER));
+        assert_eq!(core.matches(KEEP_INHERITS).count(), 1);
+    }
+
+    #[test]
     fn pct_roundtrip() {
         assert_eq!(pct_decode("a%3Db%2Fc"), "a=b/c");
         assert_eq!(pct_decode("hello%20world"), "hello world");
@@ -624,6 +652,25 @@ mod tests {
             Some("UNSCRAMBLED")
         );
         assert_eq!(lookup(&responses, "MISSING"), None);
+    }
+
+    #[test]
+    fn player_url_is_pinned_to_the_ias_variant() {
+        let pinned = "https://www.youtube.com/s/player/6b3d0364/player_ias.vflset/en_US/base.js";
+        assert_eq!(
+            pinned_player_url("/s/player/6b3d0364/player_es6_tcl.vflset/en_US/base.js"),
+            pinned
+        );
+        assert_eq!(
+            pinned_player_url(
+                "https://www.youtube.com/s/player/6b3d0364/player_es6.vflset/en_US/base.js"
+            ),
+            pinned
+        );
+        assert_eq!(
+            pinned_player_url("/yts/jsbin/base.js"),
+            "https://www.youtube.com/yts/jsbin/base.js"
+        );
     }
 
     #[test]
@@ -675,7 +722,7 @@ mod tests {
 
     /// End-to-end proof through the headless [`DenoCoreEngine`]. Run alone:
     /// `cargo test -p kopuz-server deno_decipher -- --ignored --nocapture`.
-    #[cfg(not(any(target_os = "android", target_arch = "riscv64")))]
+    #[cfg(not(target_os = "android"))]
     #[tokio::test]
     #[ignore = "hits live YouTube; run manually and alone (registers the global engine)"]
     async fn live_deno_decipher_streams() {

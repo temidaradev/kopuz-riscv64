@@ -197,6 +197,8 @@ pub struct LyricLineView {
     pub parent_line_index: Option<u32>,
     pub background: bool,
     pub opposite_turn: bool,
+    /// A Latin reading of a line in another script, when romanization is on and one can be given.
+    pub romanized: Option<String>,
 }
 
 /// Lyrics for one track: `synced` when timing exists (chunks carry word or
@@ -205,12 +207,53 @@ pub struct LyricLineView {
 pub struct LyricsView {
     pub plain: Option<String>,
     pub synced: Vec<LyricLineView>,
+    /// One reading per line of `plain`, like [`LyricLineView::romanized`]; empty when no line has one.
+    pub plain_romanized: Vec<Option<String>>,
 }
 
-/// Listening stats: the active source's play counts keyed by track uid.
+/// Listening stats: the active source's play counts keyed by track uid, and its
+/// 1-5 star ratings keyed by track key.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct StatsView {
     pub listen_counts: std::collections::HashMap<String, u64>,
+    pub ratings: std::collections::HashMap<String, u8>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SimilarArtist {
+    pub name: String,
+    pub key: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ListeningStats {
+    pub plays: u32,
+    pub seconds: u64,
+    pub tracks: Vec<RankedTrack>,
+    pub artists: Vec<Ranked>,
+    pub albums: Vec<Ranked>,
+    pub days: Vec<DayPlays>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct RankedTrack {
+    pub key: String,
+    pub title: String,
+    pub artist: String,
+    pub plays: u32,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Ranked {
+    pub name: String,
+    pub detail: String,
+    pub plays: u32,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct DayPlays {
+    pub day: i64,
+    pub plays: u32,
 }
 
 /// A window into a filtered track listing. `total` always reflects the whole
@@ -258,6 +301,16 @@ pub struct ArtistInfo {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ArtistDetail {
     pub info: ArtistInfo,
+}
+
+/// What the active source says about an artist, for the artist page's About section.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ArtistInfoView {
+    pub biography: Option<String>,
+    pub image: Option<crate::ArtworkRef>,
+    pub similar: Vec<SimilarArtist>,
+    /// A page about the artist elsewhere.
+    pub link: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -326,6 +379,29 @@ impl TrackInfo {
     pub fn is_radio(&self) -> bool {
         self.kind == TrackKind::Radio
     }
+
+    /// What is known of the audio, for a frontend to join: "FLAC", "24-bit", "96 kHz", and "2304 kbps" when `bitrate` asks for it.
+    pub fn quality(&self, bitrate: bool) -> Vec<String> {
+        let mut parts = Vec::new();
+        if let Some(format) = self.format.as_deref().filter(|format| !format.is_empty()) {
+            parts.push(format.to_owned());
+        }
+        if self.bit_depth > 0 {
+            parts.push(format!("{}-bit", self.bit_depth));
+        }
+        if self.khz > 0 {
+            // `khz` holds Hz; a rate that is not whole kHz keeps its tenth, as 44.1 does.
+            let tenths = (self.khz + 50) / 100;
+            parts.push(match tenths % 10 {
+                0 => format!("{} kHz", tenths / 10),
+                rest => format!("{}.{rest} kHz", tenths / 10),
+            });
+        }
+        if bitrate && self.bitrate > 0 {
+            parts.push(format!("{} kbps", self.bitrate));
+        }
+        parts
+    }
 }
 
 /// The summed seconds of the tracks whose duration is known; `None` when none is.
@@ -339,6 +415,29 @@ pub fn total_duration_secs<'a>(tracks: impl IntoIterator<Item = &'a TrackInfo>) 
 #[cfg(test)]
 mod tests {
     use super::{ArtistCredit, TrackInfo, total_duration_secs};
+
+    #[test]
+    fn quality_names_what_is_known() {
+        let hi_res = TrackInfo {
+            format: Some("FLAC".into()),
+            bit_depth: 24,
+            khz: 96_000,
+            bitrate: 2304,
+            ..Default::default()
+        };
+        assert_eq!(
+            hi_res.quality(true),
+            ["FLAC", "24-bit", "96 kHz", "2304 kbps"]
+        );
+        assert_eq!(hi_res.quality(false), ["FLAC", "24-bit", "96 kHz"]);
+        let cd = TrackInfo {
+            khz: 44_100,
+            bitrate: 320,
+            ..Default::default()
+        };
+        assert_eq!(cd.quality(true), ["44.1 kHz", "320 kbps"]);
+        assert!(TrackInfo::default().quality(true).is_empty());
+    }
 
     #[test]
     fn a_total_skips_unknown_durations_and_is_none_without_any() {

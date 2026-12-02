@@ -458,7 +458,7 @@ impl ArtworkService {
             "remote_{}_{cache_name}",
             if hq { "hq" } else { "thumb" },
         ));
-        let cached = tokio::fs::read(&cache_path).await.ok();
+        let cached = read_cached(&cache_path).await;
         let fresh = tokio::fs::metadata(&cache_path)
             .await
             .and_then(|meta| meta.modified())
@@ -511,6 +511,13 @@ impl ArtworkService {
             }
             bytes.extend_from_slice(&chunk);
         }
+
+        // Kept out of the cache, or the error would be served as a cover for a week.
+        if !is_picture(&bytes) {
+            return Err(ApiError::not_found(
+                "the server answered with an error, not artwork",
+            ));
+        }
         Ok(resize_remote(bytes, hq).await)
     }
 
@@ -520,6 +527,22 @@ impl ArtworkService {
             content_type,
         }
     }
+}
+
+/// A cached remote cover. Bytes that are no picture, e.g. an error answer
+/// cached before downloads were checked, count as no cover, so they are
+/// neither served nor kept as fallback.
+async fn read_cached(path: &std::path::Path) -> Option<Vec<u8>> {
+    let bytes = tokio::fs::read(path).await.ok()?;
+    is_picture(&bytes).then_some(bytes)
+}
+
+/// Whether `bytes` are a picture, judged by the bytes alone. Subsonic servers
+/// report a bad `getCoverArt` id with HTTP 200 and a JSON or XML error, and a
+/// header can be wrong either way: a picture sent as `text/plain` is kept, an
+/// error page sent as `image/jpeg` is not.
+fn is_picture(bytes: &[u8]) -> bool {
+    image::guess_format(bytes).is_ok()
 }
 
 /// A client that follows no redirect, for a fetch that checks each hop itself.
@@ -726,6 +749,51 @@ mod tests {
         assert_eq!(edge_of(&bytes), small, "shrinking only ever goes down");
     }
 
+    #[test]
+    fn a_subsonic_error_answer_is_not_a_cover() {
+        // Navidrome answers a bad `getCoverArt` id with 200 and a JSON error.
+        let body = br#"{"subsonic-response":{"status":"failed","error":{"code":0}}}"#;
+        assert!(!is_picture(body));
+        assert!(!is_picture(b"<subsonic-response/>"));
+        assert!(is_picture(&jpeg_of(4)));
+    }
+
+    #[tokio::test]
+    async fn an_error_answer_cached_before_the_check_is_no_cover() {
+        let dir = tempfile::tempdir().unwrap();
+        let error = dir.path().join("remote_thumb_error");
+        let cover = dir.path().join("remote_thumb_cover");
+        std::fs::write(&error, br#"{"subsonic-response":{"status":"failed"}}"#).unwrap();
+        std::fs::write(&cover, jpeg_of(4)).unwrap();
+
+        assert_eq!(read_cached(&error).await, None);
+        assert_eq!(read_cached(&cover).await, Some(jpeg_of(4)));
+        assert_eq!(read_cached(&dir.path().join("missing")).await, None);
+    }
+
+    #[tokio::test]
+    async fn a_cached_body_that_is_no_picture_is_no_cover() {
+        let dir = tempfile::tempdir().unwrap();
+        let text = dir.path().join("remote_thumb_text");
+        std::fs::write(&text, b"Internal server error").unwrap();
+
+        assert_eq!(read_cached(&text).await, None, "plain text is not artwork");
+    }
+
+    #[test]
+    fn the_body_decides_over_a_wrong_or_missing_header() {
+        assert!(!is_picture(
+            br#"<?xml version="1.0"?><subsonic-response status="failed"/>"#
+        ));
+        assert!(!is_picture(b"\n  {\"error\":1}"));
+    }
+
+    #[test]
+    fn a_body_that_is_no_picture_is_no_cover_whatever_its_header() {
+        // Sent as `image/jpeg`. Cached, it would count as none and be fetched again on every request.
+        assert!(!is_picture(b"Internal server error"));
+    }
+
     #[tokio::test]
     async fn a_remote_cover_that_will_not_decode_is_served_as_it_arrived() {
         let raw = b"\x89PNG\r\n\x1a\nnot an image".to_vec();
@@ -745,6 +813,7 @@ mod tests {
             khz: 44,
             bitrate: 320,
             bit_depth: 0,
+            bpm: None,
             track_number: None,
             disc_number: None,
             musicbrainz_release_id: None,
@@ -881,70 +950,23 @@ mod tests {
     }
 }
 
-/// How covers are looked up when a row has none. The providers are named
-/// here rather than in a client, so a settings page renders the choice
-/// without knowing which services exist.
+/// Whether missing covers are fetched from MusicBrainz.
 pub mod settings {
-    use api::schema::{ChoiceOption, FieldKind, FieldSpec, FieldValue, Text, value_of};
+    use api::schema::{FieldKind, FieldSpec, FieldValue, Text, value_of};
     use config::{FetchStrategy, LibraryKey, SettingKey, Settings};
 
     pub const AUTO_FETCH: &str = "auto_fetch_covers";
     pub const STRATEGY: &str = "cover_fetch_strategy";
 
-    fn strategy_id(strategy: FetchStrategy) -> &'static str {
-        match strategy {
-            FetchStrategy::MusicBrainzFirst => "musicbrainz_first",
-            FetchStrategy::LastFmFirst => "lastfm_first",
-            FetchStrategy::MusicBrainzOnly => "musicbrainz_only",
-            FetchStrategy::LastFmOnly => "lastfm_only",
-        }
-    }
-
-    fn strategy_from_id(id: &str) -> FetchStrategy {
-        match id {
-            "lastfm_first" => FetchStrategy::LastFmFirst,
-            "musicbrainz_only" => FetchStrategy::MusicBrainzOnly,
-            "lastfm_only" => FetchStrategy::LastFmOnly,
-            _ => FetchStrategy::MusicBrainzFirst,
-        }
-    }
-
-    const STRATEGIES: &[FetchStrategy] = &[
-        FetchStrategy::MusicBrainzFirst,
-        FetchStrategy::LastFmFirst,
-        FetchStrategy::MusicBrainzOnly,
-        FetchStrategy::LastFmOnly,
-    ];
-
     pub fn fields(config: &Settings) -> Vec<FieldSpec> {
-        vec![
-            FieldSpec {
-                key: AUTO_FETCH.to_string(),
-                label: Text::key(AUTO_FETCH),
-                kind: FieldKind::Toggle,
-                value: Some(config.library.auto_fetch_covers.to_string()),
-                config_key: Some(AUTO_FETCH.to_string()),
-                ..Default::default()
-            },
-            FieldSpec {
-                key: STRATEGY.to_string(),
-                label: Text::key(STRATEGY),
-                kind: FieldKind::Choice {
-                    options: STRATEGIES
-                        .iter()
-                        .map(|strategy| ChoiceOption {
-                            value: strategy_id(*strategy).to_string(),
-                            label: Text::key(strategy_id(*strategy)),
-                            ..Default::default()
-                        })
-                        .collect(),
-                    custom: false,
-                },
-                value: Some(strategy_id(config.library.cover_fetch_strategy).to_string()),
-                config_key: Some(STRATEGY.to_string()),
-                ..Default::default()
-            },
-        ]
+        vec![FieldSpec {
+            key: AUTO_FETCH.to_string(),
+            label: Text::key(AUTO_FETCH),
+            kind: FieldKind::Toggle,
+            value: Some(config.library.auto_fetch_covers.to_string()),
+            config_key: Some(AUTO_FETCH.to_string()),
+            ..Default::default()
+        }]
     }
 
     /// The settings keys an answer list would write.
@@ -964,8 +986,26 @@ pub mod settings {
         if let Some(on) = value_of(values, AUTO_FETCH) {
             config.library.auto_fetch_covers = on == "true";
         }
-        if let Some(strategy) = value_of(values, STRATEGY) {
-            config.library.cover_fetch_strategy = strategy_from_id(strategy);
+        if value_of(values, STRATEGY).is_some() {
+            config.library.cover_fetch_strategy = FetchStrategy::MusicBrainzOnly;
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn missing_covers_have_one_provider_and_no_provider_picker() {
+            let mut config = Settings::default();
+            let fields = fields(&config);
+            assert_eq!(fields.len(), 1);
+            assert_eq!(fields[0].key, AUTO_FETCH);
+            apply(&[FieldValue::new(STRATEGY, "lastfm_only")], &mut config);
+            assert_eq!(
+                config.library.cover_fetch_strategy,
+                FetchStrategy::MusicBrainzOnly
+            );
         }
     }
 }

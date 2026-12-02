@@ -4,6 +4,7 @@ is_rtl = false
 settings = Настройки
 settings_layout = Навигация настроек
 settings_layout_cd = CD
+settings_layout_sidebar = Sidebar
 settings_layout_topbar = Верхняя панель
 theme_editor = Редактор тем
 appearance = Внешний вид
@@ -43,9 +44,7 @@ no_subfolders = Нет вложенных папок
 loading_folders = Загрузка папок…
 folder_browse_failed = Не удалось получить список папок: { $error }
 add_source = Добавить источник
-connect_to_lastfm = Подключиться к Last.fm
 connect_to_librefm = Подключиться к Libre.fm
-lastfm_connected = Подключено к Last.fm
 librefm_connected = Подключено к Libre.fm
 server_details = Данные сервера
 source_name = Название
@@ -92,7 +91,7 @@ hide_side_panel = Скрыть боковую панель
 show_side_panel = Показать боковую панель
 show_source_toggle = Показать переключатель источника
 show_row_images = Показывать изображения в строках
-show_quality_column = Show audio quality column
+show_quality_column = Show audio quality
 titlebar_mode = Строка заголовка
 titlebar_custom = Пользовательский (рисует приложение)
 titlebar_system = Системные украшения
@@ -169,6 +168,12 @@ loading_lyrics = Загрузка текста...
 lyrics_not_found = Текст не найден
 instrumental_break = Инструментал
 no_previous_songs = Нет предыдущих песен
+playlist_tracks_added =
+    { $count ->
+        [one] Added { $count } track to { $playlist }
+       *[other] Added { $count } tracks to { $playlist }
+    }
+playlist_already_holds = { $playlist } already has these tracks
 playlist_track_count =
     { $count ->
         [one] { $count } трек
@@ -243,10 +248,6 @@ search_placeholder = Поиск артистов, альбомов или тре
 quick_search_placeholder = Введите для поиска, Enter для воспроизведения…
 no_results_found = По запросу "{ $query }" ничего не найдено
 listenbrainz_token_placeholder = Введите ваш токен ListenBrainz
-lastfm_api_key_placeholder = Введите ваш API-ключ Last.fm
-lastfm_api_key_label = API key
-lastfm_api_secret_placeholder = Введите ваш API-секрет Last.fm
-lastfm_api_secret_label = API secret
 
 # Empty States
 album_not_found = Альбом не найден
@@ -254,6 +255,7 @@ artist_not_found = Исполнитель не найден
 artist_load_failed = Не удалось загрузить исполнителя: { $error }
 playlist_not_found = Плейлист не найден
 no_playlists_found = Плейлисты не найдены
+playlist_folder_missing = This folder no longer exists.
 no_playlists_yet = Пока нет плейлистов. Добавьте песни из вашей библиотеки!
 add_music_to_get_started = Добавьте музыку, чтобы начать
 
@@ -268,6 +270,20 @@ track_count =
         [few] { $count } трека
         [many] { $count } треков
        *[other] { $count } трека
+    }
+album_count =
+    { $count ->
+        [one] { $count } альбом
+        [few] { $count } альбома
+        [many] { $count } альбомов
+       *[other] { $count } альбома
+    }
+artist_count =
+    { $count ->
+        [one] { $count } артист
+        [few] { $count } артиста
+        [many] { $count } артистов
+       *[other] { $count } артиста
     }
 songs = песен
 min = мин
@@ -317,6 +333,7 @@ yt_synced_total =
         [many] Синхронизировано { $count } понравившихся треков
        *[other] Синхронизировано { $count } понравившегося трека
     }
+refreshing_everything = Reading everything again
 refresh = Обновить
 most_played_tracks = Ваши самые прослушиваемые треки.
 no_more_songs = Больше нет песен в очереди
@@ -325,6 +342,7 @@ folder_playlists = Плейлисты папок
 folder_playlist = Папка
 featured_album = Избранный альбом
 minimize = Свернуть
+restore_window = Restore window
 maximize = Развернуть
 close = Закрыть
 mini_player = Мини-плеер
@@ -337,7 +355,6 @@ repeat_track = Повтор: Трек
 rescan_library = Пересканировать библиотеку
 refresh_music_library = Обновить музыкальную библиотеку
 listenbrainz = ListenBrainz
-lastfm = Last.fm
 librefm = Libre.fm
 enable_tracing = Включить трассировку производительности
 tracing_warning = Увеличивает нагрузку и размер файла трассировки; применяется после перезапуска.
@@ -483,7 +500,12 @@ music = Музыка
 made_for_you = Подобрано для вас
 recently_added = Недавно добавленные
 customize_home = Настроить главную
+customize_sidebar = Настроить боковую панель…
+artist_about = Об исполнителе
+interface_sidebar = Боковая панель
 done_editing = Готово
+reset_section = Reset { $section }
+reset_section_confirm = Put every { $section } setting back to its default?
 reset_home = Сбросить
 hide_section = Скрыть
 show_section = Показать
@@ -510,19 +532,19 @@ player_bar_position = Положение панели плеера
 position_bottom = Снизу
 position_top = Сверху
 
+metadata_read_failed = Could not load track metadata
 metadata = Метаданные
 auto_fetch_covers = Автоматически загружать обложки альбомов
 prefer_local_lyrics = Предпочитать локальные тексты (.lrc / встроенные, без онлайн-резерва)
-enable_musixmatch_lyrics = Использовать Musixmatch как резервный источник текстов
+romanize_lyrics = Транслитерация текстов песен
+prefer_word_synced_lyrics = Look for word-synced lyrics
 lyrics_depth_blur = Размывать строки текста в зависимости от расстояния до активной строки
 lyrics_depth_blur_strength = Сила размытия текста
 lyrics_offset = Смещение текста
 lyrics_offset_auto = Определять смещение текста автоматически
 cover_fetch_strategy = Стратегия загрузки обложек
 musicbrainz_first = Сначала MusicBrainz
-lastfm_first = Сначала Last.fm
 musicbrainz_only = Только MusicBrainz
-lastfm_only = Только Last.fm
 remove_cover = Удалить обложку
 
 # Radio Page
@@ -574,6 +596,7 @@ radio_registries_empty = Реестры не настроены
 offline_downloads = Офлайн-загрузки
 download_quality = Качество загрузки
 saving = Сохранение...
+discover_more_failed = Couldn't load more results
 discover_more_loading = Загрузка…
 discover_failed = Не удалось загрузить раздел Открытий: { $error }
 discover_show_all = Показать все
@@ -636,6 +659,11 @@ disc_heading = Диск { $number }
 duration = Длительность
 sample_rate = Частота дискретизации
 bitrate = Битрейт
+bitrate_kbps = { $kbps } kbps
+bit_depth_bits = { $bits }-bit
+sample_rate_khz = { $khz } kHz
+duration_hours_minutes = { $hours } hr { $minutes } min
+duration_minutes = { $minutes } min
 bit_depth = Bit depth
 musicbrainz_release = Релиз MusicBrainz
 musicbrainz_recording = Запись MusicBrainz
@@ -660,6 +688,7 @@ sort_field_genre = Жанр
 sort_field_album = Альбом
 sort_field_duration = Длительность
 sort_field_date_added = Дата добавления
+sort_field_last_played = Последнее воспроизведение
 sort_field_name = Имя
 sort_field_tracks = Треки
 sort_field_albums = Альбомы
@@ -734,6 +763,7 @@ first_run_server_title = Choose a media server
 first_run_server_hint = Pick a service and Kopuz will ask for what it needs.
 first_run_streaming_title = Choose a streaming service
 first_run_streaming_hint = Signing in opens your browser; Kopuz never sees your password.
+first_run_services_failed = Could not load services
 first_run_no_services = No services available
 first_run_sync_title = Building your library
 first_run_sync_hint = This runs in the background. Tracks appear as they are found.
@@ -753,7 +783,6 @@ volume_down = Volume Down
 toggle_mute = Mute
 toggle_fullscreen = Fullscreen Player
 command_palette = Command Palette
-filter_view = Filter
 go_back = Назад
 go_forward = Forward
 keyboard_shortcuts = Keyboard Shortcuts
@@ -767,12 +796,15 @@ waiting_for_browser = Waiting for your browser…
 signed_in = Signed in
 metadata_number_invalid = Enter a number, or leave it empty to clear the tag.
 metadata_batch_keep = Leave unchanged
+metadata_batch_partial = Saved { $saved } of { $total } tracks, then: { $error }
 metadata_batch_count =
     { $count ->
         [one] Editing { $count } track
        *[other] Editing { $count } tracks
     }
+interface_font_load_failed = Could not load the custom font. Check that the file is a readable OpenType or TrueType font.
 interface_font = Interface font
+interface_font_missing = { $font } is not installed here, so the theme's font is used.
 interface_font_description = The font family to draw the interface with.
 interface_font_placeholder = Theme default
 theme_description = The colour palette the whole app is drawn with.
@@ -790,10 +822,13 @@ show_source_toggle_description = Put the source switcher in the chrome.
 show_row_images_description = Draw cover thumbnails in track and album lists.
 download_quality_description = The bitrate downloads are saved at, where the source offers a choice.
 prefer_local_lyrics_description = Use .lrc files and embedded lyrics only; never ask a lyrics service.
-enable_musixmatch_lyrics_description = Fall back to Musixmatch when a track has no local lyrics.
+romanize_lyrics_description = Show a Latin reading under lyric lines in other scripts, such as Korean, Japanese kana, Chinese or Cyrillic.
+prefer_word_synced_lyrics_description = Ask every lyrics provider for word-by-word timing, and check lyrics saved without it again. Uses more network requests.
 lyrics_offset_description = Shift the lyrics against the audio, in milliseconds.
 lyrics_offset_auto_description = Shift by the engine's measured output latency, currently { $latency } ms.
 crossfade_description = Overlap the end of one track with the start of the next.
+smart_crossfade = Умный кроссфейд
+smart_crossfade_description = Воспроизводит треки одного альбома без перехода и начинает переход там, где заканчивается музыка, а не после тишины.
 volume_scroll_step_description = How far one scroll over the volume control moves it.
 channel_mode_description = Remap the output channels, for one speaker or a broken headphone.
 device_change_behavior_description = What playback does when the audio output device changes.
@@ -884,6 +919,7 @@ job_audio_rip = Disc rip
 job = Background job
 job_finished = { $job } finished
 job_failed = { $job } failed
+job_scheduled = Scheduled
 job_done = Finished
 job_stopped = Stopped
 removed_from_queue = Removed "{ $title }" from the queue
@@ -915,12 +951,21 @@ interface_player_cover_description = How large the cover is drawn in the bar.
 interface_player_cover_small = Small
 interface_player_cover_medium = Medium
 interface_player_cover_large = Large
+interface_player_cover_extra_large = Extra large
+interface_sheet_cover_description = How large the cover is drawn in the now-playing sheet.
+interface_player_size = Player bar size
 interface_player_shuffle = Show shuffle
 interface_player_repeat = Show repeat
 interface_player_volume = Show volume
 interface_player_queue = Show the queue button
 interface_player_lyrics = Show the lyrics button
 interface_player_favorite = Show the favourite button
+interface_player_quality = Show audio quality
+interface_player_quality_description = The track's format, bit depth and sample rate beside it in the bar, and its full stats in Now Playing.
+interface_player_mini_frameless = Hide the mini player's title bar
+interface_player_mini_frameless_description = Drag the mini player by its top edge instead.
+interface_player_mini_hides_main = Minimize Kopuz while the mini player is open
+interface_player_mini_hides_main_description = The main window comes back when the mini player closes. On Wayland, click it in your taskbar to bring it back.
 interface_sheet = Now playing
 interface_sheet_tab = Opens on
 interface_sheet_tab_description = The tab the now-playing sheet shows first.
@@ -968,6 +1013,15 @@ library_group_unknown = Unknown
 library_columns = Columns
 library_column_plays = Plays
 library_column_format = Format
+library_column_rating = Оценка
+rate_stars =
+    { $count ->
+        [one] Поставить { $count } звезду
+        [few] Поставить { $count } звезды
+        [many] Поставить { $count } звёзд
+       *[other] Поставить { $count } звезды
+    }
+clear_rating = Сбросить оценку
 library_column_quality = Quality
 library_density = Row height
 library_density_description = How much room each row is given.
@@ -987,6 +1041,7 @@ library_artist_tracks =
     }
 library_selected = { $count } selected
 library_whole_selection = Everything that matches
+settings_read_failed = Could not load this section
 library_read_failed = Could not read the library
 library_no_matches = Nothing matches those filters
 library_no_matches_detail = Take a chip off, or change what you typed.
@@ -1029,6 +1084,7 @@ home_plays =
 interface_ambient = Ambient light
 interface_ambient_description = Let the current cover cast its colour across the window.
 interface_ambient_glow = Glow
+interface_ambient_off = Off
 interface_ambient_full = Whole window
 
 daemon_older = The background service is older than this app. Update it or restart it.
@@ -1037,7 +1093,6 @@ daemon_newer = Kopuz was updated while it was open. Restart it to finish updatin
 sign_in_with_webview = Sign in within Kopuz
 webview_sign_in_help = Sign-in opens inside Kopuz. Close the sign-in window to cancel.
 
-settings_group_app = Приложение
 settings_group_playback = Воспроизведение
 settings_group_services = Сервисы
 settings_group_theme = Тема
@@ -1151,6 +1206,7 @@ onboarding_privacy_title = Privacy
 onboarding_privacy_discord = Discord presence shows the song you're playing on your Discord profile.
 onboarding_privacy_updates = Update checks ask GitHub for the newest Kopuz release when the app starts.
 onboarding_privacy_watch_history = YouTube watch history adds the songs you play here to your YouTube history, which shapes its recommendations.
+onboarding_fill_failed = The library could not be filled. You can sync again from Settings, Sources.
 onboarding_ready_summary =
     { $tracks ->
         [one] { $tracks } track
@@ -1224,6 +1280,14 @@ plugin_install = Install
 plugin_update = Update
 plugin_remove = Remove
 plugin_working = Working…
+plugin_integration = Integration
+plugin_integration_hint = Adds an integration rather than a source. Turn it on under Connectivity.
+plugin_set_up = Set up
+plugin_controls_playback = Can play, pause, skip and change what is queued. Only install it if you trust it.
+plugin_reads_library = Can see your library, playlists and favorites. Only install it if you trust it.
+plugin_reads_audio = Can read the audio of your tracks. Only install it if you trust it.
+plugin_keeps_storage = Keeps data of its own. Only install it if you trust it.
+plugin_tab_empty = Nothing here for this track
 library_empty_offline = Nothing is available offline yet
 library_empty_offline_detail = Download songs, or play them while online, to keep them for offline listening.
 
@@ -1250,7 +1314,128 @@ listen_link_failed = Couldn't play the shared song
 import_playlist = Import M3U playlist
 playlist_imported = Imported { $matched } songs.
 playlist_imported_partly = Imported { $matched } songs. { $missing } are not in your library.
-swiped_play_next = «{ $title }» будет следующим
-swiped_add_to_queue = «{ $title }» добавлен в очередь
 listen_address = Serve the API on a TCP address
 listen_address_description = An <ip>:<port> where kopuzctl and other clients can reach Kopuz without the local socket. Anyone who can reach it can control playback, so keep it on 127.0.0.1 unless you trust your network. Takes effect after a restart.
+output_device = Output device
+output_device_description = Where Kopuz plays. A device picked here stays put when the system default changes.
+output_device_missing = { $device } (not connected)
+output_device_system_default = System default
+exclusive_output = Exclusive mode
+exclusive_output_description = Hold the chosen card's hardware device alone, with no mixing, at each track's own sample rate. Nothing else can play on it meanwhile; under PipeWire, release the card first with pw-reserve.
+pin_to_sidebar = Закрепить на боковой панели
+unpin_from_sidebar = Открепить с боковой панели
+pinned = Закреплённое
+pinned_playlist = Плейлист
+pinned_folder = Папка
+interface_lyrics_size = Размер текста песни
+interface_lyrics_size_description = Насколько крупно показывается текст песни в плеере.
+sleep_timer_off = Выкл.
+sleep_timer_minutes = { $count } мин
+sleep_timer_end_of_track = Конец трека
+sleep_timer_left = Остановка через { $minutes } мин
+export_m3u = Экспорт в M3U
+playlist_exported = Сохранено треков в файл: { $count }.
+interface_notifications_track = Сейчас играет
+interface_notifications_track_description = Показывать, какая песня началась при смене трека.
+interface_notifications_track_in_app = В приложении
+interface_notifications_track_desktop = Уведомление рабочего стола
+player_on_other_display = Плеер на другом экране
+import_playlist_link = Импорт ссылки на плейлист Spotify
+listening_week = 7 дней
+listening_month = 30 дней
+listening_year = Год
+listening_all_time = За всё время
+listening_minutes = { $count } мин
+listening_hours = Часов: { $hours }
+listening_top_artists = Топ исполнителей
+listening_top_albums = Топ альбомов
+interface_panel_show_pins = Показывать закреплённое
+interface_panel_show_playlists = Показывать плейлисты
+interface_panel_playlist_covers = Показывать обложки плейлистов
+interface_panel_no_pins = Пока ничего не закреплено. Нажмите правой кнопкой на альбом, исполнителя или плейлист и выберите Закрепить на боковой панели.
+interface_nav_controls_up_top = Управление сверху
+interface_nav_controls_up_top_description = Кнопки назад, вперёд, поиск и статус в тонкой полосе сверху, а боковая панель только для разделов.
+toggle_sidebar = Показать или скрыть боковую панель
+listening_nothing_yet = За этот период пока ничего не играло. Прослушивания считаются с этой версии.
+duplicate = Дублировать
+export = Экспорт
+import = Импорт
+theme_exported = Тема сохранена в файл.
+theme_copy_of = { $name } (копия)
+theme_import_failed = Не удалось прочитать тему: { $error }
+interface_player_tray_lyrics = Текст песни в трее
+interface_player_tray_lyrics_description = Показывать текущую строку как заголовок и подсказку значка в трее. На macOS она в строке меню. Нужен значок в трее.
+interface_page_width = Ширина страницы
+interface_page_width_description = Насколько страницы растягиваются в большом окне, прежде чем центрироваться.
+interface_page_width_standard = Обычная
+interface_page_width_wide = Широкая
+interface_page_width_full = Во всю ширину
+similar_artists = Похожие исполнители
+interface_similar_artists = Похожие исполнители на страницах исполнителей
+interface_similar_artists_description = Спрашивать MusicBrainz и ListenBrainz, кого слушают вместе с исполнителем. Имя исполнителя отправляется им.
+interface_panel_side = Сторона
+interface_panel_side_description = С какой стороны страницы стоит колонка плейлистов.
+interface_queue_side = Сторона колонки очереди и текста
+interface_queue_side_description = С какой стороны открывается колонка очереди и текста.
+artist_info_link = Подробнее об этом исполнителе
+radio_from_server = С вашего сервера
+radio_metadata_basis = AudioMuse пока не знает эти песни, поэтому это радио опирается на теги и Last.fm.
+mix_from_queue = Микс из очереди
+sonic_path_start = Начать звуковой путь отсюда
+sonic_path_end = Звуковой путь до этой песни
+sonic_path_marked = Звуковой путь начинается здесь. Выберите «Звуковой путь до этой песни» у другой песни.
+integration_controls = Plugin controls
+hub_account = Kopuz Account
+hub_account_description = Sign in to sync your library, control playback across devices, and join Jam sessions.
+hub_server_url = Hub server URL
+hub_server_url_description = Use the default Kopuzer hub or point to your own self-hosted instance.
+hub_sync_enabled = Sync library across devices
+hub_remote_control_enabled = Allow remote control
+hub_email = Email
+hub_display_name = Display name
+hub_sign_in = Sign in
+hub_create_account = Create account
+hub_sign_out = Sign out
+hub_signing_in = Signing in…
+hub_continue_with = Continue with { $provider }
+hub_linked_accounts = Linked accounts
+hub_linked_existing_account = Linked to your existing Kopuz account.
+hub_devices = Devices
+hub_this_device = This device
+hub_revoke_device = Revoke
+hub_passkeys = Passkeys
+hub_no_passkeys = No passkeys registered
+hub_no_devices = No devices registered
+hub_switch_to_register = Need an account? Create one
+hub_switch_to_login = Already have an account? Sign in
+
+hub_jam = Jam
+hub_jam_description = Listen together with friends in sync across different music sources.
+hub_jam_start = Start Jam
+hub_jam_join = Join Jam
+hub_jam_leave = Leave Jam
+hub_jam_invite_code = Invite code or link
+hub_jam_copy_invite = Copy invite link
+hub_jam_invite_copied = Jam invite link copied
+hub_jam_members = Listeners
+hub_jam_queue = Jam queue
+hub_jam_add_current = Add current track
+
+hub_sync_now = Sync now
+hub_sync_status_synced = Synced
+hub_sync_status_syncing = Syncing...
+hub_sync_status_pending = { $count } pending
+hub_sync_status_off = Sync disabled
+
+hub_key_title = Encryption key
+hub_key_missing = Sync and remote control stay off on this device until it has your account's encryption key. Create one on your first device, or enter the recovery code from a device that has it.
+hub_key_create = Create new key
+hub_key_import = Use recovery code
+hub_key_code_placeholder = Recovery code
+hub_key_fingerprint = Key { $fingerprint }
+hub_key_show = Show recovery code
+hub_key_hide = Hide recovery code
+hub_key_code_hint = Keep this code somewhere safe. Anyone with it can read your synced data, and the hub cannot recover it for you.
+hub_key_copy = Copy
+hub_key_copied = Recovery code copied
+hub_key_needed = Needs encryption key

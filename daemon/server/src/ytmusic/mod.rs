@@ -41,7 +41,7 @@ pub const SOURCE_PREFIX: &str = "ytmusic";
 /// initialised lazily from one worker, the other user's thread descended from
 /// a worker without the key and died on first touch (SEGV_PKUERR). The lazy
 /// calls stay as a backstop; they are no-ops after the eager one.
-#[cfg(not(any(target_os = "android", target_arch = "riscv64")))]
+#[cfg(not(target_os = "android"))]
 pub fn ensure_v8_platform() {
     use std::sync::Once;
     static INIT: Once = Once::new();
@@ -729,7 +729,7 @@ mod tests {
     }
 }
 
-#[cfg(all(test, not(any(target_os = "android", target_arch = "riscv64"))))]
+#[cfg(all(test, not(target_os = "android")))]
 mod v8_thread_tests {
     /// One isolate on a fresh thread, running enough of a loop to hit the JIT.
     /// The value is the proof the isolate actually executed code.
