@@ -486,6 +486,11 @@ fn detect_runtime() -> Option<Runtime> {
 /// it just pays a process spawn instead of reusing the resident isolate.
 pub struct SubprocessEngine;
 
+/// [`patched_core`] renames the solver's own `location` write, and current
+/// players read `location.hostname`; `DenoCoreEngine`'s prelude sets the same.
+const SUBPROCESS_PRELUDE: &str = "if (typeof globalThis.location === 'undefined' && typeof URL === 'function') \
+     globalThis.location = new URL('https://www.youtube.com/watch?v=yt-dlp-wins');\n";
+
 impl JsEngine for SubprocessEngine {
     fn run<'a>(&'a self, program: String) -> BoxFuture<'a, Result<String, String>> {
         Box::pin(async move {
@@ -508,6 +513,9 @@ impl JsEngine for SubprocessEngine {
                     .open(&path)
                     .await
                     .map_err(|e| format!("create solver temp: {e}"))?;
+                f.write_all(SUBPROCESS_PRELUDE.as_bytes())
+                    .await
+                    .map_err(|e| format!("write solver temp: {e}"))?;
                 f.write_all(program.as_bytes())
                     .await
                     .map_err(|e| format!("write solver temp: {e}"))?;
