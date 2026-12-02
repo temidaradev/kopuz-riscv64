@@ -33,3 +33,6 @@ docs/daemon-split-plan.md
 # Python bytecode
 __pycache__/
 *.pyc
+
+# riscv64 cross-compilation sysroot (riscv64/sysroot.sh)
+riscv64/sysroot/
