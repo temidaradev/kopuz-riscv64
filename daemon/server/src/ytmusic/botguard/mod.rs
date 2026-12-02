@@ -3,14 +3,14 @@
 //! Anon googlevideo URLs 403 on deep/seek ranges without a content-bound PO
 //! token (Premium sessions are exempt). Minted headlessly by [`runtime`]; this
 //! module is the typed channel + lazy bootstrap, self-starting on the first
-//! [`mint_content_pot`]. Absent on Android (no V8) — callers get the same
+//! [`mint_content_pot`]. Absent without V8 (Android, riscv64) — callers get the same
 //! anonymous-degraded path as before.
 
 use std::sync::OnceLock;
 
 use tokio::sync::{mpsc, oneshot};
 
-#[cfg(not(target_os = "android"))]
+#[cfg(not(no_v8))]
 mod runtime;
 
 /// One mint job: the `video_id` to bind the pot to, and a one-shot for the result.
@@ -37,7 +37,7 @@ pub fn is_available() -> bool {
 
 /// Spawn the BotGuard runtime thread once. The channel is registered before the
 /// (slow) V8 boot so racing callers can enqueue immediately. No-op on Android.
-#[cfg(not(target_os = "android"))]
+#[cfg(not(no_v8))]
 pub fn ensure_started() {
     use std::sync::Once;
     static START: Once = Once::new();
@@ -54,10 +54,10 @@ pub fn ensure_started() {
     });
 }
 
-#[cfg(target_os = "android")]
+#[cfg(no_v8)]
 pub fn ensure_started() {}
 
-#[cfg(all(test, not(target_os = "android")))]
+#[cfg(all(test, not(no_v8)))]
 mod tests {
 
     #[tokio::test]

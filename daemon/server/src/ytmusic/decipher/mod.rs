@@ -14,7 +14,8 @@
 //! ## Engine seam
 //!
 //! JS execution is behind [`JsEngine`]: desktop defaults to [`DenoCoreEngine`]
-//! (in-process `deno_core`, no WebView/external runtime); Android falls back to
+//! (in-process `deno_core`, no WebView/external runtime); without V8 (Android,
+//! riscv64) it falls back to
 //! a system runtime ([`SubprocessEngine`]). Injectable via [`set_engine`].
 //!
 //! ## Solver scripts
@@ -34,9 +35,9 @@ use std::time::{Duration, Instant};
 use serde_json::{Value, json};
 use tokio::sync::{mpsc, oneshot};
 
-#[cfg(not(target_os = "android"))]
+#[cfg(not(no_v8))]
 mod deno_engine;
-#[cfg(not(target_os = "android"))]
+#[cfg(not(no_v8))]
 pub use deno_engine::DenoCoreEngine;
 
 const LIB: &str = include_str!("solver/lib.min.js");
@@ -73,11 +74,11 @@ pub fn set_engine(engine: Box<dyn JsEngine>) -> Result<(), Box<dyn JsEngine>> {
 fn engine() -> &'static dyn JsEngine {
     ENGINE
         .get_or_init(|| {
-            #[cfg(not(target_os = "android"))]
+            #[cfg(not(no_v8))]
             {
                 Box::new(DenoCoreEngine::new()) as Box<dyn JsEngine>
             }
-            #[cfg(target_os = "android")]
+            #[cfg(no_v8)]
             {
                 Box::new(SubprocessEngine) as Box<dyn JsEngine>
             }
@@ -722,7 +723,7 @@ mod tests {
 
     /// End-to-end proof through the headless [`DenoCoreEngine`]. Run alone:
     /// `cargo test -p kopuz-server deno_decipher -- --ignored --nocapture`.
-    #[cfg(not(target_os = "android"))]
+    #[cfg(not(no_v8))]
     #[tokio::test]
     #[ignore = "hits live YouTube; run manually and alone (registers the global engine)"]
     async fn live_deno_decipher_streams() {

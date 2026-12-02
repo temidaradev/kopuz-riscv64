@@ -41,12 +41,15 @@ pub const SOURCE_PREFIX: &str = "ytmusic";
 /// initialised lazily from one worker, the other user's thread descended from
 /// a worker without the key and died on first touch (SEGV_PKUERR). The lazy
 /// calls stay as a backstop; they are no-ops after the eager one.
-#[cfg(not(target_os = "android"))]
+#[cfg(not(no_v8))]
 pub fn ensure_v8_platform() {
     use std::sync::Once;
     static INIT: Once = Once::new();
     INIT.call_once(|| deno_core::JsRuntime::init_platform(None, false));
 }
+
+#[cfg(no_v8)]
+pub fn ensure_v8_platform() {}
 
 /// Build the typed id for a YouTube Music track (video id).
 pub(crate) fn yt_id(video_id: impl Into<String>) -> TrackId {
@@ -729,7 +732,7 @@ mod tests {
     }
 }
 
-#[cfg(all(test, not(target_os = "android")))]
+#[cfg(all(test, not(no_v8)))]
 mod v8_thread_tests {
     /// One isolate on a fresh thread, running enough of a loop to hit the JIT.
     /// The value is the proof the isolate actually executed code.

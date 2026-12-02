@@ -1,5 +1,18 @@
 fn main() {
+    v8_cfg();
     build_widevine_shim();
+}
+
+/// `no_v8` marks targets rusty_v8 ships no prebuilt V8 for, where building it
+/// from source isn't practical: Android and riscv64. Keep in step with the
+/// `deno_core` / `rustypipe-botguard` target table in Cargo.toml.
+fn v8_cfg() {
+    println!("cargo::rustc-check-cfg=cfg(no_v8)");
+    let os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
+    let arch = std::env::var("CARGO_CFG_TARGET_ARCH").unwrap_or_default();
+    if os == "android" || arch == "riscv64" {
+        println!("cargo::rustc-cfg=no_v8");
+    }
 }
 
 /// Compile the C++ host for the system Widevine CDM (see `shim/widevine_shim.cc`).
