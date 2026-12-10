@@ -196,6 +196,7 @@ playlist_name_input = 󱥂󱥍󱦗󱤟󱤕󱦘
 browser_sign_in_needs_host = Browser sign-in needs access to the host. Run the command below and restart kopuz.
 browser_playback_needs_host = Playback runs in a browser on the host, which this Flatpak cannot reach yet. Run the command below and restart kopuz.
 experimental = experimental
+sponsored = sponsored
 copy = Copy
 media_server = 󱥌
 saved_servers = 󱥌 󱥩
@@ -875,6 +876,7 @@ job_scheduled = Scheduled
 job_done = Finished
 job_stopped = Stopped
 removed_from_queue = Removed "{ $title }" from the queue
+queue_replaced = nasin kalama ante
 unfavorited_count = Removed { $count } from Favorites
 track_removed_from_playlist = Removed from the playlist
 interface_notifications = Notifications
@@ -1061,6 +1063,19 @@ music_uploaded =
        *[other] Uploaded { $count } files.
     }
 music_upload_too_large = Audio files must be no larger than 500 MiB.
+upload_tags_hint = Title, artist, genre and cover come from each file's tags. A file can be up to 500 MiB.
+upload_drop_hint = Drop audio files here
+upload_choose_files = Choose files
+upload_album_from_tags = From each file's tags
+upload_album_new = New album…
+upload_album_artist_hint = From the first file's tags
+upload_album_too_large = An album can be no larger than 500 MiB in one upload.
+upload_done = Uploaded
+upload_start =
+    { $count ->
+        [one] Upload { $count } file
+       *[other] Upload { $count } files
+    }
 cloud_storage_loading = Loading storage usage…
 
 smb_url_placeholder = smb://nas/Music
@@ -1252,8 +1267,8 @@ removable_listen_help = Switch to this disc and start listening? It stays availa
 removable_later = Not now
 removable_listen = Listen
 removable_temporary = Temporary — until ejected
-discord_presence_upload_cover = Upload local covers for Discord
-discord_presence_upload_cover_help = When a local song has no cover MusicBrainz or iTunes can find, its embedded art is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
+discord_presence_upload_cover = Upload covers Discord can't reach
+discord_presence_upload_cover_help = When a song has no cover MusicBrainz or iTunes can find, its own art (embedded in a local file, or from your Subsonic server) is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
 discord_presence_listen_button = Show a "Listen on Kopuz" button
 discord_presence_listen_button_help = For songs from a source anyone can play, such as YouTube Music, your Discord card gets a button that starts the song where you are in it, followed by what you have queued. Friends without Kopuz land on its download page.
 listen_link_playing = Playing the shared song
@@ -1290,6 +1305,7 @@ interface_notifications_track_in_app = lon ilo
 interface_notifications_track_desktop = toki lon sitelen supa
 player_on_other_display = ilo kalama lon sitelen ante
 import_playlist_link = o kama jo e linja pi kulupu kalama Spotify
+listening_day = tenpo suno wan
 listening_week = tenpo suno 7
 listening_month = tenpo suno 30
 listening_year = tenpo sike
@@ -1388,3 +1404,152 @@ hub_key_code_hint = Keep this code somewhere safe. Anyone with it can read your 
 hub_key_copy = Copy
 hub_key_copied = Recovery code copied
 hub_key_needed = Needs encryption key
+
+# kulupu kalama & poka
+tracks_removed_from_playlist =
+    { $count ->
+        [one] kalama { $count } li weka tan kulupu kalama.
+       *[other] kalama { $count } li weka tan kulupu kalama.
+    }
+playlist_track_move_up = o tawa sewi e kalama lon kulupu kalama
+playlist_track_move_down = o tawa anpa e kalama lon kulupu kalama
+panel_move_up = o tawa sewi lon poka
+panel_move_down = o tawa anpa lon poka
+panel_reset_order = o tawa lon nasin open e poka
+panel_order_reset = poka li tawa lon nasin open
+switch_to_source = o tawa { $source }
+delete_from_disk = o weka tan ilo
+remove_from_library = o weka tan tomo kalama
+delete_tracks_disk_body =
+    { $count ->
+        [one] “{ $name }” li weka tan ilo. ni li ken ala tawa sin.
+       *[other] kalama { $count } li weka tan ilo. ni li ken ala tawa sin.
+    }
+delete_tracks_library_body =
+    { $count ->
+        [one] “{ $name }” li weka tan tomo kalama sina.
+       *[other] kalama { $count } li weka tan tomo kalama sina.
+    }
+album_delete_disk_body = “{ $name }” en kalama lon ona li weka tan ilo. ni li ken ala tawa sin.
+album_delete_cache_body = “{ $name }” li weka tan poki awen.
+playlist_delete_local_body = “{ $name }” li weka. kalama ona li awen lon tomo kalama sina.
+folder_delete_body = poki “{ $name }” li weka. kulupu kalama lon ona li awen.
+shortcuts_reassign = o kepeken ni lon ni ante
+
+# ilo ale
+unmute = o open e kalama
+step_down = o lili
+step_up = o suli
+seek_position = nasin tenpo kalama
+form_discard_title = o weka e ante ijo ni?
+form_discard_body = ante sina li awen ala li weka.
+color_invalid = o pana e kule tawa #rrggbb.
+remove_cover_body = sitelen lon tenpo ni li weka.
+radio_live = lon tenpo ni
+radio_connecting = li kama…
+radio_no_streams = ilo kalama ni li jo ala e kalama
+radio_pin = o pana tawa ijo awen
+radio_unpin = o weka tan ijo awen
+radio_more_streams = o lukin e kalama ale ({ $count })
+radio_fewer_streams = o lukin e kalama lili
+column_move_left = o tawa { $column } tawa nasin wan
+column_move_right = o tawa { $column } tawa nasin tu
+
+# lipu: open, tomo kalama, kulupu kalama, radio
+reset_home_confirm = o tawa ijo lipu open ale lon nasin open, o lukin e ijo weka?
+hero_shorter = o lili e kulupu kalama suli
+hero_taller = o suli e kulupu kalama suli
+for_you_failed = mi ken ala lukin e kulupu kalama sina.
+source_signed_out_discover = o open lon { $source } tawa o lukin e Discover.
+server_playlist_detail = kulupu kalama lon ilo musi · { $detail }
+cd_rip_hide = o weka lukin
+cd_rip_runs_on = ilo ni li kama kalama lon monsi.
+no_artists_found = jan kalama ala li lon tomo kalama sina tenpo ni
+playlist_tracks_unavailable = kalama ni li lon tomo kalama sina ala tenpo ni
+playlist_tracks_unavailable_detail = ona li lon tenpo tomo kalama li sama.
+playlist_folder_empty = poki ni li jo ala e ijo.
+playlist_folder_empty_detail = o tawa kulupu kalama tan lipu ona tawa ni.
+radio_no_stations = ilo kalama li jo ala tenpo ni
+radio_showing_top = sewi { $count }
+radio_selected_hidden =
+    { $count ->
+        [one] ilo kalama awen { $count } li lukin ala tan alasa sina.
+       *[other] ilo kalama awen { $count } li lukin ala tan alasa sina.
+    }
+
+# lipu: ilo, kama jo, nimi kalama, sona
+settings_locked_count =
+    { $count ->
+        [one] ilo { $count } li lon poka ante, ni la o ken ala ante e ona lon ni.
+       *[other] ilo { $count } li lon poka ante, ni la o ken ala ante e ona lon ni.
+    }
+theme_delete_body = “{ $name }” li weka mute.
+theme_delete_in_use_body = “{ $name }” li weka mute. Kopuz li tawa kule open.
+theme_name_required = o pana e nimi tawa kule, tenpo ante o awen e ona.
+theme_contrast_low = nimi li lukin ike lon ni (sama { $ratio }:1, o kama lon 4.5:1).
+custom_font_overridden = ala li kepeken: nimi sitelen { $font } lon “ilo” li tawa ona.
+reduce_animations_overrides_motion = ni li lon la, nasin tawa lon “ilo” li ken ala pali.
+interface_motion_overridden = “lukin” li lili e tawa, tan ni tawa li weka.
+interface_font_overrides_file = nimi sitelen ni li kepeken tawa faili sitelen sina pi “lukin”.
+eq_applies_when_on = o open e ilo kalama tawa o kute e ante ni.
+logs_open_failed = mi ken ala open e poki lipu: { $error }
+logs_export_failed = mi ken ala pana e lipu: { $error }
+logs_exported = lipu li tawa lipu.
+plugin_remove_body = { $name } li weka tan Kopuz. ilo ona li pali ala.
+source_delete_body = “{ $name }” en lukin ona li weka, kalama ona li weka tan tomo kalama sina.
+folder_removed = poki { $folder } li weka tan ilo ni.
+radio_registry_removed = { $url } li weka.
+radio_registry_enabled = { $url } li open.
+radio_registry_url = nasin lipu sona URL
+username_required = o sitelen e nimi jan.
+password_required = o sitelen e nimi lukin.
+music_upload_read_failed = mi ken ala lukin e faili ni: { $error }
+lyrics_load_failed = mi ken ala kama e toki kalama
+lyrics_idle = toki kalama li lon ni tenpo kalama li open.
+onboarding_connect_slow = ni li suli tenpo mute. o lukin e nasin, anu o alasa sin.
+onboarding_skip_hint = o open sin e ante lon ilo tan “General”.
+onboarding_source_removed = { $name } li weka.
+onboarding_ready_no_source = o ken pana kalama lon tenpo ale tan ilo tan “Library”.
+onboarding_ready_title = ilo li pona
+palette_search_failed = mi ken ala alasa
+downloads_status = kama jo: { $pending } li lon awen, { $failed } li pakala.
+metadata_batch_progress = o awen e { $done } lon { $total }…
+metadata_batch_saved =
+    { $count ->
+        [one] kalama { $count } li ante.
+       *[other] kalama { $count } li ante.
+    }
+cover_read_failed = mi ken ala lukin e sitelen ni: { $error }
+more_options = More options
+folder_name_required = Folder name is required
+playlist_link_required = Paste a playlist link
+prompt_answer_required = Enter an answer
+onboarding_connect_slow_no_address = This is taking longer than usual. Try again in a moment.
+listening_show_stats = Show listening stats
+listening_hide_stats = Hide listening stats
+
+marketplace = esun
+marketplace_themes = kule
+marketplace_themes_description = o lukin o jo e kule tan kulupu.
+marketplace_themes_empty = kule kulupu li lon ala. o pana e kule sina lon nasin lukin.
+marketplace_themes_unreachable = esun kule li ken ala open: { $error }
+marketplace_theme_apply = o kepeken
+marketplace_theme_active = kepeken
+marketplace_theme_open_editor = o open e ilo kule
+theme_share_marketplace = o pana tawa esun
+theme_share_author = jan pali
+theme_share_author_placeholder = nimi sina
+theme_share_author_required = o sitelen e nimi jan pali.
+theme_share_description = nimi sona
+theme_share_description_placeholder = nimi sona lili
+theme_share_publish = o pana
+theme_share_published = kule li tawa esun.
+theme_quick_start = open lili
+theme_from_preset = open tan kule lon
+theme_seed_color = kule suli
+theme_generate = pali
+theme_from_image = tan sitelen
+theme_from_cover = tan kalama lon
+theme_image_failed = mi ken ala kama jo e kule tan sitelen ni.
+theme_live_preview = lukin lon tenpo ni
+theme_reset = sin

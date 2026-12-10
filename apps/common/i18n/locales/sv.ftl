@@ -275,6 +275,7 @@ playlist_name_input = Spellistans namn
 browser_sign_in_needs_host = Inloggning i webbläsaren kräver åtkomst till värden. Kör kommandot nedan och starta om kopuz.
 browser_playback_needs_host = Uppspelningen sker i en webbläsare på värden, som denna Flatpak inte kan nå ännu. Kör kommandot nedan och starta om kopuz.
 experimental = experimental
+sponsored = sponsored
 copy = Copy
 media_server = Mediaserver
 saved_servers = Sparade servrar
@@ -892,6 +893,7 @@ job_scheduled = Scheduled
 job_done = Finished
 job_stopped = Stopped
 removed_from_queue = Removed "{ $title }" from the queue
+queue_replaced = Kön ersatt
 unfavorited_count = Removed { $count } from Favorites
 track_removed_from_playlist = Removed from the playlist
 interface_notifications = Notifications
@@ -1079,6 +1081,19 @@ music_uploaded =
        *[other] Uploaded { $count } files.
     }
 music_upload_too_large = Audio files must be no larger than 500 MiB.
+upload_tags_hint = Title, artist, genre and cover come from each file's tags. A file can be up to 500 MiB.
+upload_drop_hint = Drop audio files here
+upload_choose_files = Choose files
+upload_album_from_tags = From each file's tags
+upload_album_new = New album…
+upload_album_artist_hint = From the first file's tags
+upload_album_too_large = An album can be no larger than 500 MiB in one upload.
+upload_done = Uploaded
+upload_start =
+    { $count ->
+        [one] Upload { $count } file
+       *[other] Upload { $count } files
+    }
 cloud_storage_loading = Loading storage usage…
 
 smb_url_placeholder = smb://nas/Music
@@ -1270,8 +1285,8 @@ removable_listen_help = Switch to this disc and start listening? It stays availa
 removable_later = Not now
 removable_listen = Listen
 removable_temporary = Temporary — until ejected
-discord_presence_upload_cover = Upload local covers for Discord
-discord_presence_upload_cover_help = When a local song has no cover MusicBrainz or iTunes can find, its embedded art is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
+discord_presence_upload_cover = Upload covers Discord can't reach
+discord_presence_upload_cover_help = When a song has no cover MusicBrainz or iTunes can find, its own art (embedded in a local file, or from your Subsonic server) is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
 discord_presence_listen_button = Show a "Listen on Kopuz" button
 discord_presence_listen_button_help = For songs from a source anyone can play, such as YouTube Music, your Discord card gets a button that starts the song where you are in it, followed by what you have queued. Friends without Kopuz land on its download page.
 listen_link_playing = Playing the shared song
@@ -1308,6 +1323,7 @@ interface_notifications_track_in_app = I appen
 interface_notifications_track_desktop = Skrivbordsnotis
 player_on_other_display = Spelaren på den andra skärmen
 import_playlist_link = Importera länk till Spotify-spellista
+listening_day = 24 timmar
 listening_week = 7 dagar
 listening_month = 30 dagar
 listening_year = År
@@ -1406,3 +1422,152 @@ hub_key_code_hint = Keep this code somewhere safe. Anyone with it can read your 
 hub_key_copy = Copy
 hub_key_copied = Recovery code copied
 hub_key_needed = Needs encryption key
+
+# Playlist & Sidebar commands
+tracks_removed_from_playlist =
+    { $count ->
+        [one] Tog bort { $count } låt från spellistan
+       *[other] Tog bort { $count } låtar från spellistan
+    }
+playlist_track_move_up = Flytta låten uppåt i spellistan
+playlist_track_move_down = Flytta låten nedåt i spellistan
+panel_move_up = Flytta uppåt i sidofältet
+panel_move_down = Flytta nedåt i sidofältet
+panel_reset_order = Återställ ordningen i sidofältet
+panel_order_reset = Ordningen i sidofältet återställd
+switch_to_source = Byt till { $source }
+delete_from_disk = Ta bort från disken
+remove_from_library = Ta bort från biblioteket
+delete_tracks_disk_body =
+    { $count ->
+        [1] ”{ $name }” tas bort från disken. Det går inte att ångra.
+       *[other] { $count } låtar tas bort från disken. Det går inte att ångra.
+    }
+delete_tracks_library_body =
+    { $count ->
+        [1] ”{ $name }” tas bort från biblioteket.
+       *[other] { $count } låtar tas bort från biblioteket.
+    }
+album_delete_disk_body = ”{ $name }” och dess låtar tas bort från disken. Det går inte att ångra.
+album_delete_cache_body = ”{ $name }” tas bort från cacheminnet.
+playlist_delete_local_body = ”{ $name }” tas bort. Dess låtar finns kvar i biblioteket.
+folder_delete_body = Mappen ”{ $name }” tas bort. Spellistorna i den behålls.
+shortcuts_reassign = Använd den här istället
+
+# Shared components
+unmute = Slå på ljudet
+step_down = Minska
+step_up = Öka
+seek_position = Uppspelningsposition
+form_discard_title = Kasta dina ändringar?
+form_discard_body = Ändringar som inte sparats går förlorade.
+color_invalid = Ange en färg som #rrggbb.
+remove_cover_body = Den nuvarande bilden tas bort.
+radio_live = Live
+radio_connecting = Ansluter…
+radio_no_streams = Den här stationen har inga strömmar
+radio_pin = Lägg till i Valda
+radio_unpin = Ta bort från Valda
+radio_more_streams = Visa alla { $count } strömmar
+radio_fewer_streams = Visa färre strömmar
+column_move_left = Flytta { $column } åt vänster
+column_move_right = Flytta { $column } åt höger
+
+# Pages: home, library, playlists, radio
+reset_home_confirm = Ska alla avsnitt i Start flyttas tillbaka till sina platser och de dolda visas igen?
+hero_shorter = Gör det framhävda albumet kortare
+hero_taller = Gör det framhävda albumet högre
+for_you_failed = Kunde inte läsa in din mix
+source_signed_out_discover = Logga in på { $source } för att bläddra i Discover.
+server_playlist_detail = Serverspellista · { $detail }
+cd_rip_hide = Dölj
+cd_rip_runs_on = Ripningen fortsätter i bakgrunden.
+no_artists_found = Det finns inga artister i biblioteket ännu
+playlist_tracks_unavailable = De här låtarna finns inte i biblioteket än
+playlist_tracks_unavailable_detail = De visas när biblioteket har synkroniserats.
+playlist_folder_empty = Mappen är tom
+playlist_folder_empty_detail = Flytta en spellista hit från dess meny.
+radio_no_stations = Inga stationer tillgängliga just nu
+radio_showing_top = Topp { $count }
+radio_selected_hidden =
+    { $count ->
+        [1] { $count } vald station döljs av din sökning
+       *[other] { $count } valda stationer döljs av din sökning
+    }
+
+# Pages: settings, onboarding, lyrics, metadata
+settings_locked_count =
+    { $count ->
+        [one] { $count } inställning är låst utanför appen och kan inte ändras här.
+       *[other] { $count } inställningar är låsta utanför appen och kan inte ändras här.
+    }
+theme_delete_body = ”{ $name }” tas bort för gott.
+theme_delete_in_use_body = ”{ $name }” tas bort för gott, och Kopuz går tillbaka till standardtemat.
+theme_name_required = Ge temat ett namn innan du sparar det.
+theme_contrast_low = Texten är svår att läsa mot den här bakgrunden (kontrast { $ratio }:1, sikta på 4,5:1).
+custom_font_overridden = Används inte: typsnittet { $font } under Gränssnitt ersätter det.
+reduce_animations_overrides_motion = Så länge det här är på har inställningen Rörelse under Gränssnitt ingen effekt.
+interface_motion_overridden = Minska animationer är på under Utseende, så rörelsen förblir av.
+interface_font_overrides_file = Den här familjen används i stället för typsnittsfilen som valts under Utseende.
+eq_applies_when_on = Slå på equalizern för att höra ändringarna.
+logs_open_failed = Kunde inte öppna loggmappen: { $error }
+logs_export_failed = Kunde inte exportera loggarna: { $error }
+logs_exported = Loggarna exporterades.
+plugin_remove_body = { $name } tas bort från Kopuz. Källorna och integrationerna den lade till slutar fungera.
+source_delete_body = ”{ $name }” och dess inloggning tas bort, och dess låtar försvinner från biblioteket.
+folder_removed = { $folder } borttagen från den här källan.
+radio_registry_removed = { $url } borttagen.
+radio_registry_enabled = { $url } är på.
+radio_registry_url = Registeradress
+username_required = Ange ditt användarnamn.
+password_required = Ange ditt lösenord.
+music_upload_read_failed = Kunde inte läsa filen: { $error }
+lyrics_load_failed = Kunde inte läsa in låttexten
+lyrics_idle = Låttexten visas här när en låt spelas.
+onboarding_connect_slow = Det tar längre tid än vanligt. Kontrollera adressen eller försök igen.
+onboarding_skip_hint = Du kan köra installationen igen under Inställningar, Allmänt.
+onboarding_source_removed = { $name } borttagen.
+onboarding_ready_no_source = Du kan lägga till musik när som helst under Inställningar, Bibliotek.
+onboarding_ready_title = Konfigurationen är klar
+palette_search_failed = Kunde inte söka
+downloads_status = Nedladdningar: { $pending } i kö, { $failed } misslyckade
+metadata_batch_progress = Sparar { $done } av { $total }…
+metadata_batch_saved =
+    { $count ->
+        [one] Uppdaterade { $count } låt.
+       *[other] Uppdaterade { $count } låtar.
+    }
+cover_read_failed = Kunde inte läsa bilden: { $error }
+more_options = Fler alternativ
+folder_name_required = Mappnamn krävs
+playlist_link_required = Klistra in en spellistelänk
+prompt_answer_required = Ange ett svar
+onboarding_connect_slow_no_address = Det tar längre tid än vanligt. Försök igen om en stund.
+listening_show_stats = Visa lyssningsstatistik
+listening_hide_stats = Dölj lyssningsstatistik
+
+marketplace = Marknadsplats
+marketplace_themes = Teman
+marketplace_themes_description = Bläddra bland och installera teman som delats av communityn.
+marketplace_themes_empty = Inga communityteman ännu. Dela ditt från Utseende i Inställningar.
+marketplace_themes_unreachable = Kunde inte nå temamarknadsplatsen: { $error }
+marketplace_theme_apply = Tillämpa
+marketplace_theme_active = Aktivt
+marketplace_theme_open_editor = Öppna temaredigeraren
+theme_share_marketplace = Dela på Marknadsplatsen
+theme_share_author = Skapare
+theme_share_author_placeholder = Ditt namn eller användarnamn
+theme_share_author_required = Ange ett skaparnamn innan du publicerar.
+theme_share_description = Beskrivning
+theme_share_description_placeholder = Kort beskrivning (valfritt)
+theme_share_publish = Publicera
+theme_share_published = Temat publicerades på Marknadsplatsen.
+theme_quick_start = Snabbstart
+theme_from_preset = Utgå från förval
+theme_seed_color = Grundfärg
+theme_generate = Generera
+theme_from_image = Från bild
+theme_from_cover = Från spelande spår
+theme_image_failed = Kunde inte extrahera färger från den bilden.
+theme_live_preview = Direkt förhandsvisning
+theme_reset = Återställ

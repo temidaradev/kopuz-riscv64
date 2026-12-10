@@ -208,6 +208,7 @@ playlist_name_input = اسم قائمة التشغيل
 browser_sign_in_needs_host = تسجيل الدخول عبر المتصفح يحتاج إلى الوصول إلى النظام المضيف. شغّل الأمر أدناه ثم أعد تشغيل kopuz.
 browser_playback_needs_host = يتم التشغيل في متصفح على النظام المضيف، ولا يستطيع هذا الـ Flatpak الوصول إليه بعد. شغّل الأمر أدناه ثم أعد تشغيل kopuz.
 experimental = experimental
+sponsored = sponsored
 copy = Copy
 media_server = خادم الوسائط
 saved_servers = الخوادم المحفوظة
@@ -908,6 +909,7 @@ job_scheduled = Scheduled
 job_done = Finished
 job_stopped = Stopped
 removed_from_queue = Removed "{ $title }" from the queue
+queue_replaced = تم استبدال قائمة الانتظار
 unfavorited_count = Removed { $count } from Favorites
 track_removed_from_playlist = Removed from the playlist
 interface_notifications = Notifications
@@ -1099,6 +1101,19 @@ music_uploaded =
        *[other] Uploaded { $count } files.
     }
 music_upload_too_large = Audio files must be no larger than 500 MiB.
+upload_tags_hint = Title, artist, genre and cover come from each file's tags. A file can be up to 500 MiB.
+upload_drop_hint = Drop audio files here
+upload_choose_files = Choose files
+upload_album_from_tags = From each file's tags
+upload_album_new = New album…
+upload_album_artist_hint = From the first file's tags
+upload_album_too_large = An album can be no larger than 500 MiB in one upload.
+upload_done = Uploaded
+upload_start =
+    { $count ->
+        [one] Upload { $count } file
+       *[other] Upload { $count } files
+    }
 cloud_storage_loading = Loading storage usage…
 
 smb_url_placeholder = smb://nas/Music
@@ -1290,8 +1305,8 @@ removable_listen_help = Switch to this disc and start listening? It stays availa
 removable_later = Not now
 removable_listen = Listen
 removable_temporary = Temporary — until ejected
-discord_presence_upload_cover = Upload local covers for Discord
-discord_presence_upload_cover_help = When a local song has no cover MusicBrainz or iTunes can find, its embedded art is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
+discord_presence_upload_cover = Upload covers Discord can't reach
+discord_presence_upload_cover_help = When a song has no cover MusicBrainz or iTunes can find, its own art (embedded in a local file, or from your Subsonic server) is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
 discord_presence_listen_button = Show a "Listen on Kopuz" button
 discord_presence_listen_button_help = For songs from a source anyone can play, such as YouTube Music, your Discord card gets a button that starts the song where you are in it, followed by what you have queued. Friends without Kopuz land on its download page.
 listen_link_playing = Playing the shared song
@@ -1328,6 +1343,7 @@ interface_notifications_track_in_app = داخل التطبيق
 interface_notifications_track_desktop = إشعار سطح المكتب
 player_on_other_display = المشغّل على الشاشة الأخرى
 import_playlist_link = استيراد رابط قائمة تشغيل Spotify
+listening_day = 24 ساعة
 listening_week = 7 أيام
 listening_month = 30 يومًا
 listening_year = سنة
@@ -1426,3 +1442,161 @@ hub_key_code_hint = Keep this code somewhere safe. Anyone with it can read your 
 hub_key_copy = Copy
 hub_key_copied = Recovery code copied
 hub_key_needed = Needs encryption key
+
+# أوامر قائمة التشغيل والشريط الجانبي
+tracks_removed_from_playlist =
+    { $count ->
+        [one] أُزيل { $count } مقطع من قائمة التشغيل
+       *[other] أُزيل { $count } مقطعًا من قائمة التشغيل
+    }
+playlist_track_move_up = نقل المقطع للأعلى في قائمة التشغيل
+playlist_track_move_down = نقل المقطع للأسفل في قائمة التشغيل
+panel_move_up = النقل للأعلى في الشريط الجانبي
+panel_move_down = النقل للأسفل في الشريط الجانبي
+panel_reset_order = إعادة ترتيب الشريط الجانبي
+panel_order_reset = أُعيد ترتيب الشريط الجانبي
+switch_to_source = التبديل إلى { $source }
+delete_from_disk = الحذف من القرص
+remove_from_library = الإزالة من المكتبة
+delete_tracks_disk_body =
+    { $count ->
+        [one] سيُحذف “{ $name }” من القرص. لا يمكن التراجع عن هذا.
+        [two] سيُحذف مقطعان من القرص. لا يمكن التراجع عن هذا.
+        [few] سيُحذف { $count } مقاطع من القرص. لا يمكن التراجع عن هذا.
+        [many] سيُحذف { $count } مقطعًا من القرص. لا يمكن التراجع عن هذا.
+       *[other] سيُحذف { $count } مقطع من القرص. لا يمكن التراجع عن هذا.
+    }
+delete_tracks_library_body =
+    { $count ->
+        [one] سيُزال “{ $name }” من مكتبتك.
+        [two] سيُزال مقطعان من مكتبتك.
+        [few] سيُزال { $count } مقاطع من مكتبتك.
+        [many] سيُزال { $count } مقطعًا من مكتبتك.
+       *[other] سيُزال { $count } مقطع من مكتبتك.
+    }
+album_delete_disk_body = سيُحذف “{ $name }” ومقاطعه من القرص. لا يمكن التراجع عن هذا.
+album_delete_cache_body = سيُزال “{ $name }” من الذاكرة المؤقتة.
+playlist_delete_local_body = سيُحذف “{ $name }”. تبقى مقاطعه في مكتبتك.
+folder_delete_body = سيُحذف المجلد “{ $name }”. تبقى قوائم التشغيل الموجودة فيه.
+shortcuts_reassign = استخدمه هنا بدلًا من ذلك
+
+# مكوّنات مشتركة
+unmute = إلغاء الكتم
+step_down = تقليل
+step_up = زيادة
+seek_position = موضع التشغيل
+form_discard_title = هل تريد تجاهل التغييرات؟
+form_discard_body = ستفقد التغييرات غير المحفوظة.
+color_invalid = أدخل لونًا بالصيغة #rrggbb.
+remove_cover_body = ستُزال الصورة الحالية.
+radio_live = مباشر
+radio_connecting = جارٍ الاتصال…
+radio_no_streams = لا توجد بثوث لهذه المحطة
+radio_pin = إضافة إلى المحددة
+radio_unpin = إزالة من المحددة
+radio_more_streams = إظهار كل البثوث ({ $count })
+radio_fewer_streams = إظهار عدد أقل من البثوث
+column_move_left = نقل { $column } إلى اليسار
+column_move_right = نقل { $column } إلى اليمين
+
+# الصفحات: الرئيسية والمكتبة وقوائم التشغيل والراديو
+reset_home_confirm = إعادة كل أقسام الصفحة الرئيسية إلى أماكنها وإظهار المخفية منها؟
+hero_shorter = جعل الألبوم المميز أقصر
+hero_taller = جعل الألبوم المميز أطول
+for_you_failed = تعذّر تحميل مزيجك
+source_signed_out_discover = سجّل الدخول إلى { $source } لتصفح «اكتشف».
+server_playlist_detail = قائمة تشغيل على الخادم · { $detail }
+cd_rip_hide = إخفاء
+cd_rip_runs_on = يستمر النسخ في الخلفية.
+no_artists_found = لا يوجد فنانون في مكتبتك بعد
+playlist_tracks_unavailable = هذه المقاطع ليست في مكتبتك بعد
+playlist_tracks_unavailable_detail = ستظهر بعد مزامنة المكتبة.
+playlist_folder_empty = هذا المجلد فارغ
+playlist_folder_empty_detail = انقل إليه قائمة تشغيل من قائمتها.
+radio_no_stations = لا توجد محطات متاحة الآن
+radio_showing_top = أعلى { $count }
+radio_selected_hidden =
+    { $count ->
+        [one] محطة محددة واحدة مخفية بسبب بحثك
+        [two] محطتان محددتان مخفيتان بسبب بحثك
+        [few] { $count } محطات محددة مخفية بسبب بحثك
+        [many] { $count } محطةً محددةً مخفيةً بسبب بحثك
+       *[other] { $count } محطة محددة مخفية بسبب بحثك
+    }
+
+# الصفحات: الإعدادات والتهيئة والكلمات والبيانات الوصفية
+settings_locked_count =
+    { $count ->
+        [one] { $count } إعداد مثبّت خارج التطبيق ولا يمكن تغييره هنا.
+       *[other] { $count } من الإعدادات مثبّتة خارج التطبيق ولا يمكن تغييرها هنا.
+    }
+theme_delete_body = سيُحذف “{ $name }” نهائيًا.
+theme_delete_in_use_body = سيُحذف “{ $name }” نهائيًا، وسيعود Kopuz إلى السمة الافتراضية.
+theme_name_required = أعطِ السمة اسمًا قبل حفظها.
+theme_contrast_low = النص صعب القراءة على هذه الخلفية (التباين { $ratio }:1، والهدف 4.5:1).
+custom_font_overridden = غير مستخدم: خط الواجهة { $font } ضمن «الواجهة» يحل محله.
+reduce_animations_overrides_motion = طالما هذا الخيار مفعّل، لا أثر لإعداد الحركة ضمن «الواجهة».
+interface_motion_overridden = تقليل الحركة مفعّل ضمن «المظهر»، لذا تبقى الحركة متوقفة.
+interface_font_overrides_file = تُستخدم هذه العائلة بدلًا من ملف الخط المخصص المختار ضمن «المظهر».
+eq_applies_when_on = فعّل المعادل لتسمع هذه التغييرات.
+logs_open_failed = تعذّر فتح مجلد السجلات: { $error }
+logs_export_failed = تعذّر تصدير السجلات: { $error }
+logs_exported = صُدّرت السجلات.
+plugin_remove_body = ستُزال { $name } من Kopuz. ستتوقف المصادر والتكاملات التي أضافتها عن العمل.
+source_delete_body = ستُزال “{ $name }” وتسجيل دخولها، وستغادر مقاطعها مكتبتك.
+folder_removed = أُزيل { $folder } من هذا المصدر.
+radio_registry_removed = أُزيل { $url }.
+radio_registry_enabled = { $url } مفعّل.
+radio_registry_url = عنوان السجل
+username_required = أدخل اسم المستخدم.
+password_required = أدخل كلمة المرور.
+music_upload_read_failed = تعذّرت قراءة هذا الملف: { $error }
+lyrics_load_failed = تعذّر تحميل الكلمات
+lyrics_idle = تظهر الكلمات هنا عند تشغيل أغنية.
+onboarding_connect_slow = يستغرق هذا وقتًا أطول من المعتاد. تحقق من العنوان أو حاول مرة أخرى.
+onboarding_skip_hint = يمكنك تشغيل الإعداد مرة أخرى من الإعدادات، ضمن «عام».
+onboarding_source_removed = أُزيل { $name }.
+onboarding_ready_no_source = يمكنك إضافة الموسيقى في أي وقت من الإعدادات، ضمن «المكتبة».
+onboarding_ready_title = اكتمل الإعداد
+palette_search_failed = تعذّر البحث
+downloads_status = التنزيلات: { $pending } في الانتظار، و{ $failed } فشلت
+metadata_batch_progress = جارٍ حفظ { $done } من { $total }…
+metadata_batch_saved =
+    { $count ->
+        [one] حُدّث { $count } مقطع.
+       *[other] حُدّثت { $count } مقاطع.
+    }
+cover_read_failed = تعذّرت قراءة هذه الصورة: { $error }
+more_options = خيارات أخرى
+folder_name_required = اسم المجلد مطلوب
+playlist_link_required = الصق رابط قائمة التشغيل
+prompt_answer_required = أدخل إجابة
+onboarding_connect_slow_no_address = يستغرق هذا وقتًا أطول من المعتاد. حاول مرة أخرى بعد لحظة.
+listening_show_stats = إظهار إحصاءات الاستماع
+listening_hide_stats = إخفاء إحصاءات الاستماع
+
+marketplace = المتجر
+marketplace_themes = السمات
+marketplace_themes_description = تصفح وثبّت السمات التي شاركها المجتمع.
+marketplace_themes_empty = لا توجد سمات مجتمعية بعد. شارك سمتك من المظهر في الإعدادات.
+marketplace_themes_unreachable = تعذر الوصول إلى متجر السمات: { $error }
+marketplace_theme_apply = تطبيق
+marketplace_theme_active = نشط
+marketplace_theme_open_editor = فتح محرر السمات
+theme_share_marketplace = مشاركة في المتجر
+theme_share_author = المؤلف
+theme_share_author_placeholder = اسمك أو معرفك
+theme_share_author_required = أدخل اسم المؤلف قبل النشر.
+theme_share_description = الوصف
+theme_share_description_placeholder = وصف قصير (اختياري)
+theme_share_publish = نشر
+theme_share_published = تم نشر السمة في المتجر.
+theme_quick_start = بداية سريعة
+theme_from_preset = البدء من سمة جاهزة
+theme_seed_color = اللون الأساسي
+theme_generate = إنشاء
+theme_from_image = من صورة
+theme_from_cover = من المقطع المشغّل
+theme_image_failed = تعذر استخراج الألوان من هذه الصورة.
+theme_live_preview = معاينة مباشرة
+theme_reset = إعادة تعيين

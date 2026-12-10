@@ -188,6 +188,7 @@ playlist_name_input = Lejátszási lista neve
 browser_sign_in_needs_host = A böngészős bejelentkezéshez hozzáférés kell a gazdagéphez. Futtasd az alábbi parancsot, majd indítsd újra a kopuz alkalmazást.
 browser_playback_needs_host = A lejátszás a gazdagép egyik böngészőjében fut, amelyet ez a Flatpak még nem ér el. Futtasd az alábbi parancsot, majd indítsd újra a kopuz alkalmazást.
 experimental = experimental
+sponsored = sponsored
 copy = Copy
 media_server = Médiaszerver
 saved_servers = Mentett szerverek
@@ -862,6 +863,7 @@ job_scheduled = Scheduled
 job_done = Finished
 job_stopped = Stopped
 removed_from_queue = Removed "{ $title }" from the queue
+queue_replaced = Sor lecserélve
 unfavorited_count = Removed { $count } from Favorites
 track_removed_from_playlist = Removed from the playlist
 interface_notifications = Notifications
@@ -1049,6 +1051,19 @@ music_uploaded =
        *[other] Uploaded { $count } files.
     }
 music_upload_too_large = Audio files must be no larger than 500 MiB.
+upload_tags_hint = Title, artist, genre and cover come from each file's tags. A file can be up to 500 MiB.
+upload_drop_hint = Drop audio files here
+upload_choose_files = Choose files
+upload_album_from_tags = From each file's tags
+upload_album_new = New album…
+upload_album_artist_hint = From the first file's tags
+upload_album_too_large = An album can be no larger than 500 MiB in one upload.
+upload_done = Uploaded
+upload_start =
+    { $count ->
+        [one] Upload { $count } file
+       *[other] Upload { $count } files
+    }
 cloud_storage_loading = Loading storage usage…
 
 smb_url_placeholder = smb://nas/Music
@@ -1240,8 +1255,8 @@ removable_listen_help = Switch to this disc and start listening? It stays availa
 removable_later = Not now
 removable_listen = Listen
 removable_temporary = Temporary — until ejected
-discord_presence_upload_cover = Upload local covers for Discord
-discord_presence_upload_cover_help = When a local song has no cover MusicBrainz or iTunes can find, its embedded art is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
+discord_presence_upload_cover = Upload covers Discord can't reach
+discord_presence_upload_cover_help = When a song has no cover MusicBrainz or iTunes can find, its own art (embedded in a local file, or from your Subsonic server) is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
 discord_presence_listen_button = Show a "Listen on Kopuz" button
 discord_presence_listen_button_help = For songs from a source anyone can play, such as YouTube Music, your Discord card gets a button that starts the song where you are in it, followed by what you have queued. Friends without Kopuz land on its download page.
 listen_link_playing = Playing the shared song
@@ -1278,6 +1293,7 @@ interface_notifications_track_in_app = Az alkalmazásban
 interface_notifications_track_desktop = Asztali értesítés
 player_on_other_display = Lejátszó a másik kijelzőn
 import_playlist_link = Spotify-lejátszási lista linkjének importálása
+listening_day = 24 óra
 listening_week = 7 nap
 listening_month = 30 nap
 listening_year = Év
@@ -1376,3 +1392,152 @@ hub_key_code_hint = Keep this code somewhere safe. Anyone with it can read your 
 hub_key_copy = Copy
 hub_key_copied = Recovery code copied
 hub_key_needed = Needs encryption key
+
+# Lejátszási lista és oldalsáv parancsai
+tracks_removed_from_playlist =
+    { $count ->
+        [one] { $count } dal eltávolítva a lejátszási listából
+       *[other] { $count } dal eltávolítva a lejátszási listából
+    }
+playlist_track_move_up = Dal mozgatása feljebb a lejátszási listában
+playlist_track_move_down = Dal mozgatása lejjebb a lejátszási listában
+panel_move_up = Mozgatás feljebb az oldalsávon
+panel_move_down = Mozgatás lejjebb az oldalsávon
+panel_reset_order = Oldalsáv sorrendjének visszaállítása
+panel_order_reset = Az oldalsáv sorrendje visszaállítva
+switch_to_source = Váltás erre: { $source }
+delete_from_disk = Törlés a lemezről
+remove_from_library = Eltávolítás a könyvtárból
+delete_tracks_disk_body =
+    { $count ->
+        [one] A(z) „{ $name }” törlődik a lemezről. Ez nem vonható vissza.
+       *[other] { $count } dal törlődik a lemezről. Ez nem vonható vissza.
+    }
+delete_tracks_library_body =
+    { $count ->
+        [one] A(z) „{ $name }” el lesz távolítva a könyvtárból.
+       *[other] { $count } dal el lesz távolítva a könyvtárból.
+    }
+album_delete_disk_body = A(z) „{ $name }” album és a dalai törlődnek a lemezről. Ez nem vonható vissza.
+album_delete_cache_body = A(z) „{ $name }” el lesz távolítva a gyorsítótárból.
+playlist_delete_local_body = A(z) „{ $name }” törlődik. A dalai a könyvtárban maradnak.
+folder_delete_body = A(z) „{ $name }” mappa törlődik. A benne lévő lejátszási listák megmaradnak.
+shortcuts_reassign = Használd itt helyette
+
+# Közös összetevők
+unmute = Hang visszakapcsolása
+step_down = Csökkentés
+step_up = Növelés
+seek_position = Lejátszási pozíció
+form_discard_title = Elvetjük a módosításokat?
+form_discard_body = A nem mentett módosításaid elvesznek.
+color_invalid = Adj meg egy színt #rrggbb formában.
+remove_cover_body = A jelenlegi kép el lesz távolítva.
+radio_live = Élő
+radio_connecting = Csatlakozás…
+radio_no_streams = Ennek az állomásnak nincsenek streamjei
+radio_pin = Hozzáadás a kiválasztottakhoz
+radio_unpin = Eltávolítás a kiválasztottak közül
+radio_more_streams = Mind a { $count } stream megjelenítése
+radio_fewer_streams = Kevesebb stream megjelenítése
+column_move_left = { $column } mozgatása balra
+column_move_right = { $column } mozgatása jobbra
+
+# Oldalak: kezdőlap, könyvtár, lejátszási listák, rádió
+reset_home_confirm = Visszaállítod a Kezdőlap minden szakaszát az eredeti helyére, és újra megjeleníted a rejtetteket?
+hero_shorter = Kiemelt album alacsonyabbra
+hero_taller = Kiemelt album magasabbra
+for_you_failed = Nem sikerült betölteni a keverékedet
+source_signed_out_discover = Jelentkezz be ide: { $source }, hogy böngészhess a Felfedezésben.
+server_playlist_detail = Szerveren lévő lejátszási lista · { $detail }
+cd_rip_hide = Elrejtés
+cd_rip_runs_on = A CD-másolás a háttérben folytatódik.
+no_artists_found = A könyvtárban még nincsenek előadók
+playlist_tracks_unavailable = Ezek a dalok még nincsenek a könyvtárban
+playlist_tracks_unavailable_detail = A könyvtár szinkronizálása után jelennek meg.
+playlist_folder_empty = Ez a mappa üres
+playlist_folder_empty_detail = Helyezz ide egy lejátszási listát a menüjéből.
+radio_no_stations = Jelenleg nincs elérhető állomás
+radio_showing_top = Top { $count }
+radio_selected_hidden =
+    { $count ->
+        [one] { $count } kiválasztott állomás van elrejtve a keresés miatt
+       *[other] { $count } kiválasztott állomás van elrejtve a keresés miatt
+    }
+
+# Oldalak: beállítások, első beállítás, dalszövegek, metaadatok
+settings_locked_count =
+    { $count ->
+        [one] { $count } beállítás külső helyről van rögzítve, itt nem módosítható.
+       *[other] { $count } beállítás külső helyről van rögzítve, itt nem módosítható.
+    }
+theme_delete_body = A(z) „{ $name }” végleg törlődik.
+theme_delete_in_use_body = A(z) „{ $name }” végleg törlődik, a Kopuz pedig visszavált az alapértelmezett témára.
+theme_name_required = Adj nevet a témának mentés előtt.
+theme_contrast_low = A szöveg nehezen olvasható ezen a háttéren (kontraszt { $ratio }:1, a cél 4,5:1).
+custom_font_overridden = Nincs használatban: a Felület alatti { $font } betűtípus veszi át a helyét.
+reduce_animations_overrides_motion = Amíg ez be van kapcsolva, a Felület alatti Mozgás beállításnak nincs hatása.
+interface_motion_overridden = A Megjelenés alatt be van kapcsolva az animációk csökkentése, így a mozgás ki marad.
+interface_font_overrides_file = Ez a betűcsalád használatos a Megjelenés alatt kiválasztott egyéni betűtípusfájl helyett.
+eq_applies_when_on = Kapcsold be az equalizert, hogy hallhasd ezeket a változásokat.
+logs_open_failed = A naplók mappáját nem sikerült megnyitni: { $error }
+logs_export_failed = A naplókat nem sikerült exportálni: { $error }
+logs_exported = A naplók exportálva.
+plugin_remove_body = { $name } el lesz távolítva a Kopuzból. A hozzáadott források és integrációk nem működnek tovább.
+source_delete_body = A(z) „{ $name }” és a bejelentkezése el lesz távolítva, a dalai pedig kikerülnek a könyvtárból.
+folder_removed = { $folder } eltávolítva ebből a forrásból.
+radio_registry_removed = { $url } eltávolítva.
+radio_registry_enabled = { $url } be van kapcsolva.
+radio_registry_url = Nyilvántartás URL-je
+username_required = Add meg a felhasználónevedet.
+password_required = Add meg a jelszavadat.
+music_upload_read_failed = A fájlt nem sikerült beolvasni: { $error }
+lyrics_load_failed = A dalszöveget nem sikerült betölteni
+lyrics_idle = A dalszöveg itt jelenik meg, amikor szól egy dal.
+onboarding_connect_slow = Ez a szokásosnál tovább tart. Ellenőrizd a címet, vagy próbáld újra.
+onboarding_skip_hint = A beállítást később is futtathatod a Beállítások, Általános menüben.
+onboarding_source_removed = { $name } eltávolítva.
+onboarding_ready_no_source = Zenét bármikor hozzáadhatsz a Beállítások, Könyvtár menüben.
+onboarding_ready_title = A beállítás kész
+palette_search_failed = A keresés nem sikerült
+downloads_status = Letöltések: { $pending } sorban, { $failed } sikertelen
+metadata_batch_progress = Mentés: { $done } / { $total }…
+metadata_batch_saved =
+    { $count ->
+        [one] { $count } dal frissítve.
+       *[other] { $count } dal frissítve.
+    }
+cover_read_failed = A képet nem sikerült beolvasni: { $error }
+more_options = További lehetőségek
+folder_name_required = Add meg a mappa nevét
+playlist_link_required = Illessz be egy lejátszási lista linkjét
+prompt_answer_required = Adj meg egy választ
+onboarding_connect_slow_no_address = Ez a szokásosnál tovább tart. Próbáld újra egy pillanat múlva.
+listening_show_stats = Hallgatási statisztikák megjelenítése
+listening_hide_stats = Hallgatási statisztikák elrejtése
+
+marketplace = Piactér
+marketplace_themes = Témák
+marketplace_themes_description = Böngéssz és telepíts a közösség által megosztott témákat.
+marketplace_themes_empty = Még nincsenek közösségi témák. Oszd meg a sajátodat a Beállítások Megjelenés részében.
+marketplace_themes_unreachable = A témapiactér nem érhető el: { $error }
+marketplace_theme_apply = Alkalmazás
+marketplace_theme_active = Aktív
+marketplace_theme_open_editor = Témaszerkesztő megnyitása
+theme_share_marketplace = Megosztás a Piactéren
+theme_share_author = Szerző
+theme_share_author_placeholder = Neved vagy felhasználóneved
+theme_share_author_required = Adj meg egy szerzőnevet a közzététel előtt.
+theme_share_description = Leírás
+theme_share_description_placeholder = Rövid leírás (opcionális)
+theme_share_publish = Közzététel
+theme_share_published = A téma közzétéve a Piactéren.
+theme_quick_start = Gyors kezdés
+theme_from_preset = Indítás sablonból
+theme_seed_color = Kiinduló szín
+theme_generate = Generálás
+theme_from_image = Képből
+theme_from_cover = Aktuális számból
+theme_image_failed = Nem sikerült színeket kinyerni ebből a képből.
+theme_live_preview = Élő előnézet
+theme_reset = Visszaállítás

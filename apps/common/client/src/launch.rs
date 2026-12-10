@@ -156,9 +156,29 @@ pub fn run_daemon_flag(args: &[OsString]) -> Option<i32> {
     )
 }
 
+/// This flavour's kopuzd for an app whose binary is in `dir`: the helper app a macOS bundle carries it in, else the file beside the app.
 fn sibling_daemon(dir: &Path) -> Option<PathBuf> {
-    let path = dir.join(format!("{}{}", daemon_name(), std::env::consts::EXE_SUFFIX));
-    path.is_file().then_some(path)
+    let name = format!("{}{}", daemon_name(), std::env::consts::EXE_SUFFIX);
+    let beside = dir.join(&name);
+    [helper_daemon(dir, &name), Some(beside)]
+        .into_iter()
+        .flatten()
+        .find(|path| path.is_file())
+}
+
+/// `Contents/Helpers/<app name>.app/Contents/MacOS/kopuzd` of the bundle whose `Contents/MacOS` is `dir`.
+fn helper_daemon(dir: &Path, name: &str) -> Option<PathBuf> {
+    if !cfg!(target_os = "macos") {
+        return None;
+    }
+    let helper = format!("{}.app", config::flavor::Flavor::current().display_name());
+    Some(
+        dir.parent()?
+            .join("Helpers")
+            .join(helper)
+            .join("Contents/MacOS")
+            .join(name),
+    )
 }
 
 /// Something accepts connections on `socket`, so a kopuzd started there could not bind it.
@@ -216,6 +236,17 @@ pub async fn stop(socket: PathBuf) -> bool {
     false
 }
 
+/// Whether an executable's file name is a kopuzd's. A replaced binary still reads as
+/// `kopuzd (deleted)`, Nightly's as `kopuzd-nightly`, and a Nix `wrapProgram` runs it
+/// as `.kopuzd-wrapped`.
+#[cfg_attr(not(any(target_os = "linux", windows, test)), allow(dead_code))]
+fn names_kopuzd(file_name: &str) -> bool {
+    file_name
+        .strip_prefix('.')
+        .unwrap_or(file_name)
+        .starts_with("kopuzd")
+}
+
 #[cfg(target_os = "linux")]
 mod os {
     use std::os::fd::AsRawFd as _;
@@ -242,7 +273,6 @@ mod os {
         (read == 0 && cred.pid > 0).then_some(cred.pid as u32)
     }
 
-    /// A replaced binary still reads as `kopuzd (deleted)`, and Nightly's as `kopuzd-nightly`.
     pub(super) fn is_kopuzd(pid: u32) -> bool {
         std::fs::read_link(format!("/proc/{pid}/exe"))
             .ok()
@@ -250,7 +280,7 @@ mod os {
                 exe.file_name()
                     .map(|name| name.to_string_lossy().into_owned())
             })
-            .is_some_and(|name| name.starts_with("kopuzd"))
+            .is_some_and(|name| super::names_kopuzd(&name))
     }
 
     pub(super) fn stop(pid: u32, force: bool) {
@@ -303,7 +333,7 @@ mod os {
             named.is_ok()
                 && Path::new(&String::from_utf16_lossy(&buffer[..len as usize]))
                     .file_name()
-                    .is_some_and(|name| name.to_string_lossy().starts_with("kopuzd"))
+                    .is_some_and(|name| super::names_kopuzd(&name.to_string_lossy()))
         }
     }
 
@@ -359,6 +389,21 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn prefers_the_helper_app_a_bundle_carries_kopuzd_in() {
+        let contents = std::env::temp_dir().join(format!("kopuz-helper-{}", std::process::id()));
+        let macos = contents.join("MacOS");
+        let helper = helper_daemon(&macos, &daemon_name()).unwrap();
+        std::fs::create_dir_all(&macos).unwrap();
+        std::fs::create_dir_all(helper.parent().unwrap()).unwrap();
+        std::fs::write(macos.join(daemon_name()), b"").unwrap();
+        assert_eq!(sibling_daemon(&macos), Some(macos.join(daemon_name())));
+        std::fs::write(&helper, b"").unwrap();
+        assert_eq!(sibling_daemon(&macos), Some(helper));
+        std::fs::remove_dir_all(&contents).unwrap();
+    }
+
     #[cfg(unix)]
     #[test]
     fn a_socket_is_taken_only_while_something_listens_on_it() {
@@ -384,6 +429,23 @@ mod tests {
         assert!(!older_than("0.68.0", "0.68.0"));
         assert!(!older_than("0.69.0", "0.68.0"));
         assert!(!older_than("garbage", "0.68.0"));
+    }
+
+    #[test]
+    fn a_kopuzd_is_known_by_its_file_name_however_it_was_installed() {
+        for name in [
+            "kopuzd",
+            "kopuzd.exe",
+            "kopuzd (deleted)",
+            "kopuzd-nightly",
+            ".kopuzd-wrapped",
+            ".kopuzd-nightly-wrapped",
+        ] {
+            assert!(names_kopuzd(name), "{name}");
+        }
+        for name in ["kopuz", ".kopuz-wrapped", "bash", "..kopuzd", "my-kopuzd"] {
+            assert!(!names_kopuzd(name), "{name}");
+        }
     }
 
     #[cfg(target_os = "linux")]

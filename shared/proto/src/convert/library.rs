@@ -423,7 +423,7 @@ pub fn album_info_from_proto(value: &AlbumInfo) -> api::AlbumInfo {
         title: value.title.clone(),
         artist: value.artist.clone(),
         genre: value.genre.clone(),
-        year: value.year as u16,
+        year: year_from_proto(value.year),
         artist_key: value.artist_key.clone(),
         artwork: value.artwork.as_ref().and_then(artwork_ref_from_proto),
     }
@@ -605,9 +605,59 @@ pub fn artist_detail_from_proto(value: &ArtistDetail) -> Option<api::ArtistDetai
     })
 }
 
+pub fn letter_index_to_proto(value: &[api::LetterOffset]) -> LetterIndex {
+    LetterIndex {
+        letters: value
+            .iter()
+            .map(|entry| LetterOffset {
+                letter: entry.letter.to_string(),
+                offset: entry.offset,
+            })
+            .collect(),
+    }
+}
+
+pub fn letter_index_from_proto(value: &LetterIndex) -> Vec<api::LetterOffset> {
+    value
+        .letters
+        .iter()
+        .filter_map(|entry| {
+            Some(api::LetterOffset {
+                letter: entry.letter.chars().next()?,
+                offset: entry.offset,
+            })
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_letter_index_round_trips_and_skips_empty_letters() {
+        let index = vec![
+            api::LetterOffset {
+                letter: '#',
+                offset: 0,
+            },
+            api::LetterOffset {
+                letter: 'B',
+                offset: 41,
+            },
+        ];
+        assert_eq!(
+            letter_index_from_proto(&letter_index_to_proto(&index)),
+            index
+        );
+        let blank = LetterIndex {
+            letters: vec![LetterOffset {
+                letter: String::new(),
+                offset: 3,
+            }],
+        };
+        assert!(letter_index_from_proto(&blank).is_empty());
+    }
 
     #[test]
     fn a_search_and_its_suggestions_round_trip() {
@@ -776,7 +826,7 @@ mod tests {
 
         let detail = api::ArtistDetail {
             info: api::ArtistInfo {
-                key: key.clone(),
+                key,
                 name: "Ada".into(),
                 track_count: 2,
                 album_count: 1,

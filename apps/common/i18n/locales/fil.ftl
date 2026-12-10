@@ -255,6 +255,7 @@ playlist_name_input = Pangalan ng Playlist
 browser_sign_in_needs_host = Kailangan ng pag-sign in sa browser ng access sa host. Patakbuhin ang command sa ibaba at i-restart ang kopuz.
 browser_playback_needs_host = Tumatakbo ang playback sa isang browser sa host, na hindi pa naaabot ng Flatpak na ito. Patakbuhin ang command sa ibaba at i-restart ang kopuz.
 experimental = experimental
+sponsored = sponsored
 copy = Copy
 media_server = Media Server
 saved_servers = Mga Naka-save na Server
@@ -856,6 +857,7 @@ job_scheduled = Scheduled
 job_done = Finished
 job_stopped = Stopped
 removed_from_queue = Removed "{ $title }" from the queue
+queue_replaced = Pinalitan ang Queue
 unfavorited_count = Removed { $count } from Favorites
 track_removed_from_playlist = Removed from the playlist
 interface_notifications = Notifications
@@ -1043,6 +1045,19 @@ music_uploaded =
        *[other] Uploaded { $count } files.
     }
 music_upload_too_large = Audio files must be no larger than 500 MiB.
+upload_tags_hint = Title, artist, genre and cover come from each file's tags. A file can be up to 500 MiB.
+upload_drop_hint = Drop audio files here
+upload_choose_files = Choose files
+upload_album_from_tags = From each file's tags
+upload_album_new = New album…
+upload_album_artist_hint = From the first file's tags
+upload_album_too_large = An album can be no larger than 500 MiB in one upload.
+upload_done = Uploaded
+upload_start =
+    { $count ->
+        [one] Upload { $count } file
+       *[other] Upload { $count } files
+    }
 cloud_storage_loading = Loading storage usage…
 
 smb_url_placeholder = smb://nas/Music
@@ -1234,8 +1249,8 @@ removable_listen_help = Switch to this disc and start listening? It stays availa
 removable_later = Not now
 removable_listen = Listen
 removable_temporary = Temporary — until ejected
-discord_presence_upload_cover = Upload local covers for Discord
-discord_presence_upload_cover_help = When a local song has no cover MusicBrainz or iTunes can find, its embedded art is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
+discord_presence_upload_cover = Upload covers Discord can't reach
+discord_presence_upload_cover_help = When a song has no cover MusicBrainz or iTunes can find, its own art (embedded in a local file, or from your Subsonic server) is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
 discord_presence_listen_button = Show a "Listen on Kopuz" button
 discord_presence_listen_button_help = For songs from a source anyone can play, such as YouTube Music, your Discord card gets a button that starts the song where you are in it, followed by what you have queued. Friends without Kopuz land on its download page.
 listen_link_playing = Playing the shared song
@@ -1272,6 +1287,7 @@ interface_notifications_track_in_app = Sa app
 interface_notifications_track_desktop = Desktop notification
 player_on_other_display = Player sa kabilang screen
 import_playlist_link = Mag-import ng link ng Spotify playlist
+listening_day = 24 oras
 listening_week = 7 araw
 listening_month = 30 araw
 listening_year = Taon
@@ -1370,3 +1386,152 @@ hub_key_code_hint = Keep this code somewhere safe. Anyone with it can read your 
 hub_key_copy = Copy
 hub_key_copied = Recovery code copied
 hub_key_needed = Needs encryption key
+
+# Mga command ng Playlist at Sidebar
+tracks_removed_from_playlist =
+    { $count ->
+        [one] Inalis ang { $count } na track sa playlist
+       *[other] Inalis ang { $count } na track sa playlist
+    }
+playlist_track_move_up = Ilipat pataas ang track sa playlist
+playlist_track_move_down = Ilipat pababa ang track sa playlist
+panel_move_up = Ilipat pataas sa sidebar
+panel_move_down = Ilipat pababa sa sidebar
+panel_reset_order = I-reset ang ayos ng sidebar
+panel_order_reset = Na-reset ang ayos ng sidebar
+switch_to_source = Lumipat sa { $source }
+delete_from_disk = Burahin sa Disk
+remove_from_library = Alisin sa Library
+delete_tracks_disk_body =
+    { $count ->
+        [one] Permanenteng mabubura sa disk ang “{ $name }”. Hindi ito mababawi.
+       *[other] Permanenteng mabubura sa disk ang { $count } na track. Hindi ito mababawi.
+    }
+delete_tracks_library_body =
+    { $count ->
+        [one] Aalisin sa iyong library ang “{ $name }”.
+       *[other] Aalisin sa iyong library ang { $count } na track.
+    }
+album_delete_disk_body = Permanenteng mabubura sa disk ang “{ $name }” at ang mga track nito. Hindi ito mababawi.
+album_delete_cache_body = Aalisin sa cache ang “{ $name }”.
+playlist_delete_local_body = Buburahin ang “{ $name }”. Mananatili sa iyong library ang mga track nito.
+folder_delete_body = Bubura ang folder na “{ $name }”. Mananatili ang mga playlist sa loob nito.
+shortcuts_reassign = Gamitin na lang dito
+
+# Mga shared component
+unmute = I-unmute
+step_down = Bawasan
+step_up = Dagdagan
+seek_position = Posisyon ng pag-playback
+form_discard_title = Itapon ang mga pagbabago?
+form_discard_body = Mawawala ang mga hindi pa nase-save na pagbabago.
+color_invalid = Maglagay ng kulay bilang #rrggbb.
+remove_cover_body = Aalisin ang kasalukuyang larawan.
+radio_live = Live
+radio_connecting = Kumokonekta…
+radio_no_streams = Walang stream ang istasyong ito
+radio_pin = Idagdag sa Napili
+radio_unpin = Alisin sa Napili
+radio_more_streams = Ipakita ang lahat ng { $count } na stream
+radio_fewer_streams = Magpakita ng mas kaunting stream
+column_move_left = Ilipat ang { $column } pakaliwa
+column_move_right = Ilipat ang { $column } pakanan
+
+# Mga page: Home, Library, Playlists, Radio
+reset_home_confirm = Ibabalik ang bawat seksyon ng Home sa dati nitong puwesto at ipapakita ulit ang mga nakatago?
+hero_shorter = Paikliin ang featured album
+hero_taller = Patangkarin ang featured album
+for_you_failed = Hindi ma-load ang mix mo
+source_signed_out_discover = Mag-sign in sa { $source } para mag-browse sa Tuklasin.
+server_playlist_detail = Playlist sa server · { $detail }
+cd_rip_hide = Itago
+cd_rip_runs_on = Tuloy ang pag-rip sa background.
+no_artists_found = Wala pang artist sa library mo
+playlist_tracks_unavailable = Wala pa sa library mo ang mga track na ito
+playlist_tracks_unavailable_detail = Lalabas ang mga ito kapag na-sync na ang library.
+playlist_folder_empty = Walang laman ang folder na ito
+playlist_folder_empty_detail = Ilipat dito ang isang playlist mula sa menu nito.
+radio_no_stations = Walang available na istasyon ngayon
+radio_showing_top = Top { $count }
+radio_selected_hidden =
+    { $count ->
+        [one] { $count } napiling istasyon ang nakatago dahil sa search mo
+       *[other] { $count } na napiling istasyon ang nakatago dahil sa search mo
+    }
+
+# Mga page: Settings, Onboarding, Lyrics, Metadata
+settings_locked_count =
+    { $count ->
+        [one] { $count } na setting ang naka-pin sa labas ng app at hindi mababago rito.
+       *[other] { $count } na setting ang naka-pin sa labas ng app at hindi mababago rito.
+    }
+theme_delete_body = Permanenteng mabubura ang “{ $name }”.
+theme_delete_in_use_body = Permanenteng mabubura ang “{ $name }”, at babalik ang Kopuz sa default na tema.
+theme_name_required = Bigyan ng pangalan ang tema bago ito i-save.
+theme_contrast_low = Mahirap basahin ang text sa background na ito (contrast { $ratio }:1, target ang 4.5:1).
+custom_font_overridden = Hindi ginagamit: papalitan ito ng interface font na { $font } sa ilalim ng Interface.
+reduce_animations_overrides_motion = Habang naka-on ito, walang epekto ang Motion setting sa ilalim ng Interface.
+interface_motion_overridden = Naka-on ang Reduce Animations sa ilalim ng Appearance, kaya mananatiling naka-off ang motion.
+interface_font_overrides_file = Ang family na ito ang gagamitin sa halip na custom font file na pinili sa ilalim ng Appearance.
+eq_applies_when_on = I-on ang equalizer para marinig ang mga pagbabagong ito.
+logs_open_failed = Hindi mabuksan ang logs folder: { $error }
+logs_export_failed = Hindi ma-export ang logs: { $error }
+logs_exported = Na-export ang logs.
+plugin_remove_body = Aalisin ang { $name } sa Kopuz. Titigil sa paggana ang mga source at integration na idinagdag nito.
+source_delete_body = Aalisin ang “{ $name }” at ang sign-in nito, at aalis sa library mo ang mga track nito.
+folder_removed = Inalis ang { $folder } sa source na ito.
+radio_registry_removed = Inalis ang { $url }.
+radio_registry_enabled = Naka-on ang { $url }.
+radio_registry_url = Registry URL
+username_required = Ilagay ang username mo.
+password_required = Ilagay ang password mo.
+music_upload_read_failed = Hindi mabasa ang file na iyon: { $error }
+lyrics_load_failed = Hindi ma-load ang lyrics
+lyrics_idle = Lalabas dito ang lyrics kapag may tumutugtog na kanta.
+onboarding_connect_slow = Mas matagal ito kaysa karaniwan. Tingnan ang address, o subukan ulit.
+onboarding_skip_hint = Puwede mong patakbuhin ulit ang setup mula sa Settings, General.
+onboarding_source_removed = Inalis ang { $name }.
+onboarding_ready_no_source = Puwede kang magdagdag ng music anumang oras sa Settings, Library.
+onboarding_ready_title = Tapos na ang setup
+palette_search_failed = Hindi ma-search
+downloads_status = Downloads: { $pending } ang naka-queue, { $failed } ang pumalya
+metadata_batch_progress = Sine-save ang { $done } sa { $total }…
+metadata_batch_saved =
+    { $count ->
+        [one] Na-update ang { $count } na track.
+       *[other] Na-update ang { $count } na track.
+    }
+cover_read_failed = Hindi mabasa ang larawang iyon: { $error }
+more_options = Iba pang opsyon
+folder_name_required = Kailangan ang pangalan ng folder
+playlist_link_required = I-paste ang link ng playlist
+prompt_answer_required = Maglagay ng sagot
+onboarding_connect_slow_no_address = Mas matagal ito kaysa karaniwan. Subukan ulit maya-maya.
+listening_show_stats = Ipakita ang mga estadistika ng pakikinig
+listening_hide_stats = Itago ang mga estadistika ng pakikinig
+
+marketplace = Marketplace
+marketplace_themes = Mga Tema
+marketplace_themes_description = Mag-browse at mag-install ng mga temang ibinahagi ng komunidad.
+marketplace_themes_empty = Wala pang mga tema ng komunidad. Ibahagi ang iyo mula sa Hitsura sa Mga Setting.
+marketplace_themes_unreachable = Hindi maabot ang marketplace ng tema: { $error }
+marketplace_theme_apply = Ilapat
+marketplace_theme_active = Aktibo
+marketplace_theme_open_editor = Buksan ang Editor ng Tema
+theme_share_marketplace = Ibahagi sa Marketplace
+theme_share_author = May-akda
+theme_share_author_placeholder = Iyong pangalan o handle
+theme_share_author_required = Maglagay ng pangalan ng may-akda bago mag-publish.
+theme_share_description = Paglalarawan
+theme_share_description_placeholder = Maikling paglalarawan (opsyonal)
+theme_share_publish = I-publish
+theme_share_published = Na-publish na ang tema sa Marketplace.
+theme_quick_start = Mabilisang Simula
+theme_from_preset = Magsimula sa Preset
+theme_seed_color = Pangunahing Kulay
+theme_generate = Bumuo
+theme_from_image = Mula sa Larawan
+theme_from_cover = Mula sa Tumutugtog
+theme_image_failed = Hindi makuha ang mga kulay mula sa larawang iyon.
+theme_live_preview = Live na Preview
+theme_reset = I-reset

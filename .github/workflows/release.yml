@@ -20,7 +20,7 @@ jobs:
     # Kopuz Nightly is the GPUI app alone; Legacy and Android ship only with releases.
     if: ${{ !inputs.windows_legacy_tag && !(github.ref_type == 'tag' && contains(github.ref_name, '-nightly.')) }}
     runs-on: ubuntu-22.04
-    # The frontends build in their submodules into this target dir, so every path below stays as it was.
+    # The frontends build in their own workspaces into this target dir, so every path below stays as it was.
     env:
       CARGO_TARGET_DIR: ${{ github.workspace }}/target
 
@@ -169,7 +169,7 @@ jobs:
   linux:
     if: ${{ !inputs.windows_legacy_tag }}
     runs-on: ubuntu-22.04
-    # The frontends build in their submodules into this target dir, so every path below stays as it was.
+    # The frontends build in their own workspaces into this target dir, so every path below stays as it was.
     env:
       CARGO_TARGET_DIR: ${{ github.workspace }}/target
 
@@ -251,6 +251,14 @@ jobs:
         run: |
           set -euo pipefail
 
+          tools="$HOME/.cache/.cargo-packager/AppImage"
+          mkdir -p "$tools"
+          if [[ ! -f "$tools/AppRun-x86_64" ]]; then
+            curl -fsSL -o "$tools/AppRun-x86_64" \
+              https://github.com/tauri-apps/binary-releases/releases/download/apprun-old/AppRun-x86_64
+          fi
+          chmod 755 "$tools/AppRun-x86_64"
+
           if [[ "$NIGHTLY" == true ]]; then
             config=packaging/kopuz-nightly/kopuz-nightly.ci.toml
             sed "s/@VERSION@/${VERSION}/" packaging/kopuz-nightly/kopuz-nightly.toml > "$config"
@@ -301,7 +309,7 @@ jobs:
   macos-legacy:
     if: ${{ !inputs.windows_legacy_tag && !(github.ref_type == 'tag' && contains(github.ref_name, '-nightly.')) }}
     runs-on: macos-15
-    # The frontends build in their submodules into this target dir, so every path below stays as it was.
+    # The frontends build in their own workspaces into this target dir, so every path below stays as it was.
     env:
       CARGO_TARGET_DIR: ${{ github.workspace }}/target
 
@@ -378,7 +386,11 @@ jobs:
 
           dmg="dist/Kopuz-Legacy-${VERSION}-aarch64.dmg"
           hdiutil create -volname "Kopuz Legacy" -srcfolder dist/KopuzLegacy.app -ov -format UDZO "$dmg"
-          hdiutil verify "$dmg"
+          for attempt in 1 2 3 4 5; do
+            hdiutil verify "$dmg" && break
+            [[ $attempt == 5 ]] && exit 1
+            sleep 10
+          done
           shasum -a 256 "$dmg" > "${dmg}.sha256"
 
       - name: Upload macOS packages
@@ -393,7 +405,7 @@ jobs:
   macos:
     if: ${{ !inputs.windows_legacy_tag }}
     runs-on: macos-15
-    # The frontends build in their submodules into this target dir, so every path below stays as it was.
+    # The frontends build in their own workspaces into this target dir, so every path below stays as it was.
     env:
       CARGO_TARGET_DIR: ${{ github.workspace }}/target
 
@@ -443,7 +455,7 @@ jobs:
           fi
 
       # Inside-out: the helpers first, then the bundle that seals them, never --deep.
-      - name: Apply ad-hoc signature
+      - name: Move the daemon into its helper app and apply ad-hoc signature
         shell: bash
         env:
           PRODUCT: ${{ steps.version.outputs.product }}
@@ -451,7 +463,9 @@ jobs:
         run: |
           app="dist/${PRODUCT}.app"
           test -x "$app/Contents/MacOS/kopuzd${SUFFIX}"
-          for binary in kopuzd kopuzctl kopuz; do
+          helper="$(bash scripts/macos-daemon-helper.sh "$app" "kopuzd${SUFFIX}")"
+          codesign --force --sign - "$helper"
+          for binary in kopuzctl kopuz; do
             codesign --force --sign - "$app/Contents/MacOS/${binary}${SUFFIX}"
           done
           codesign --verify --deep --strict --verbose=2 "$app"
@@ -472,7 +486,11 @@ jobs:
 
           dmg="dist/${ASSET}_${VERSION}_aarch64.dmg"
           hdiutil create -volname "$PRODUCT" -srcfolder "dist/${PRODUCT}.app" -ov -format UDZO "$dmg"
-          hdiutil verify "$dmg"
+          for attempt in 1 2 3 4 5; do
+            hdiutil verify "$dmg" && break
+            [[ $attempt == 5 ]] && exit 1
+            sleep 10
+          done
           shasum -a 256 "$dmg" > "${dmg}.sha256"
 
       - name: Upload macOS packages
@@ -489,7 +507,7 @@ jobs:
     # Kopuz Nightly is the GPUI app alone; Legacy and Android ship only with releases.
     if: ${{ !(github.ref_type == 'tag' && contains(github.ref_name, '-nightly.')) }}
     runs-on: windows-latest
-    # The frontends build in their submodules into this target dir, so every path below stays as it was.
+    # The frontends build in their own workspaces into this target dir, so every path below stays as it was.
     env:
       CARGO_TARGET_DIR: ${{ github.workspace }}/target
 
@@ -625,7 +643,7 @@ jobs:
   windows:
     if: ${{ !inputs.windows_legacy_tag }}
     runs-on: windows-latest
-    # The frontends build in their submodules into this target dir, so every path below stays as it was.
+    # The frontends build in their own workspaces into this target dir, so every path below stays as it was.
     env:
       CARGO_TARGET_DIR: ${{ github.workspace }}/target
 
@@ -719,10 +737,10 @@ jobs:
           if-no-files-found: error
 
   android:
-    # Kopuz Nightly is the GPUI app alone; Legacy and Android ship only with releases.
     # The Android app is the GPUI one (apps/kopuz/mobile/kopuz-android), under the package id
-    # and signing key the legacy app shipped with, so it updates existing installs.
-    if: ${{ !inputs.windows_legacy_tag && !(github.ref_type == 'tag' && contains(github.ref_name, '-nightly.')) }}
+    # and signing key the legacy app shipped with, so it updates existing installs. A nightly
+    # builds Kopuz Nightly (moe.kopuz.kopuz.nightly), which installs beside it.
+    if: ${{ !inputs.windows_legacy_tag }}
     runs-on: ubuntu-24.04
 
     # The signing secrets are scoped to the three steps that need them (guard,
@@ -853,14 +871,14 @@ jobs:
       - name: Upload Android package
         uses: actions/upload-artifact@v4
         with:
-          name: kopuz-release-android-${{ steps.version.outputs.version }}
+          name: ${{ steps.version.outputs.nightly == 'true' && 'kopuz-nightly-android' || format('kopuz-release-android-{0}', steps.version.outputs.version) }}
           path: |
             target/android/*.apk
             target/android/*.apk.sha256
           if-no-files-found: error
 
   source:
-    # GitHub's tag archive leaves the frontend submodules out, so the source packages build from this one.
+    # GitHub's tag archive leaves the legacy submodule out, so the source packages build from this one.
     if: ${{ !inputs.windows_legacy_tag }}
     runs-on: ubuntu-latest
 
@@ -903,12 +921,13 @@ jobs:
           if-no-files-found: error
 
   publish:
-    # A release needs every job; a nightly only the GPUI Linux, macOS and Windows builds, whatever the others did.
+    # A release needs every job; a nightly only the GPUI Linux, macOS, Windows and Android builds, whatever the others did.
     if: >-
       ${{ github.ref_type == 'tag' && !cancelled()
       && needs.source.result == 'success'
       && needs.linux.result == 'success' && needs.windows.result == 'success'
-      && ((contains(github.ref_name, '-nightly.') && needs.macos.result == 'success')
+      && ((contains(github.ref_name, '-nightly.') && needs.macos.result == 'success'
+          && needs.android.result == 'success')
         || (needs.linux-legacy.result == 'success' && needs.macos.result == 'success'
           && needs.macos-legacy.result == 'success' && needs.windows-legacy.result == 'success'
           && needs.android.result == 'success')) }}
@@ -943,6 +962,8 @@ jobs:
             dist/*.exe.sha256
             dist/*.dmg
             dist/*.dmg.sha256
+            dist/*.apk
+            dist/*.apk.sha256
             dist/*-src.tar.gz
             dist/*-src.tar.gz.sha256
 

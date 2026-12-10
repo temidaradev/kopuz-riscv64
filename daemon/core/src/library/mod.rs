@@ -260,6 +260,22 @@ impl LibraryService {
         self.transient.lock().ok()?.by_key.get(key).cloned()
     }
 
+    /// Resolve a single key from the active library or transient cache without hitting the network.
+    pub(crate) async fn track_by_key(&self, key: &str) -> Option<Track> {
+        if key.is_empty() {
+            return None;
+        }
+        if let Ok(mut rows) = self
+            .db
+            .tracks_by_keys(&self.query_source(), &[key.to_string()])
+            .await
+            && let Some(track) = rows.pop()
+        {
+            return Some(track);
+        }
+        self.transient_track(key)
+    }
+
     fn catalog_service(&self) -> Result<&dyn crate::catalog::CatalogQueue, ApiError> {
         self.catalog
             .get()
@@ -594,9 +610,6 @@ impl LibraryService {
                     catalog_id: catalog_id.to_string(),
                 });
             }
-            if let Some(auth) = youtube_music_lyrics_auth(server) {
-                request = request.youtube_music_auth(auth);
-            }
         }
 
         let cache_key = request.cache_key();
@@ -709,6 +722,14 @@ impl LibraryService {
         }
     }
 
+    /// Probe a single readable local audio file path outside the indexed DB.
+    pub(crate) async fn probe_local_file(&self, key: &str) -> Option<Track> {
+        Self::probe_local_files(vec![key.to_string()], self.cover_cache.clone())
+            .await
+            .into_iter()
+            .next()
+    }
+
     /// Keys the database does not know but that exist as local audio files are
     /// probed directly, so ad-hoc file playback keeps working alongside the
     /// library.
@@ -766,9 +787,12 @@ impl QueueMaterializer for LibraryService {
                     .map(|track| (track.id.key().to_string(), track))
                     .collect();
 
+                let mut seen_missing = HashSet::new();
                 let missing: Vec<String> = keys
                     .iter()
-                    .filter(|key| !by_key.contains_key(*key))
+                    .filter(|key| {
+                        !by_key.contains_key(*key) && seen_missing.insert((*key).as_str())
+                    })
                     .cloned()
                     .collect();
                 let mut on_disk = Vec::new();
@@ -784,9 +808,12 @@ impl QueueMaterializer for LibraryService {
                     by_key.insert(track.id.key().to_string(), track);
                 }
                 // Anything left was never listed this session; only the source can name it.
+                let mut seen_unresolved = HashSet::new();
                 let unresolved: Vec<&String> = keys
                     .iter()
-                    .filter(|key| !by_key.contains_key(*key))
+                    .filter(|key| {
+                        !by_key.contains_key(*key) && seen_unresolved.insert((*key).as_str())
+                    })
                     .collect();
                 let mut unknown = Vec::new();
                 for key in unresolved {
@@ -807,7 +834,12 @@ impl QueueMaterializer for LibraryService {
                         unknown.join(", ")
                     )));
                 }
-                Ok(keys.iter().filter_map(|key| by_key.remove(key)).collect())
+                // get(), not remove(): a playlist can hold the same track twice,
+                // and dropping repeats shifts every later start_index off by one.
+                Ok(keys
+                    .iter()
+                    .filter_map(|key| by_key.get(key).cloned())
+                    .collect())
             }
             QueueContext::Album { id } => {
                 let tracks = self
@@ -983,19 +1015,6 @@ async fn rate_track(
         .set_server_rating(source.source(), key, (stars > 0).then_some(stars))
         .await
         .map_err(db_error)
-}
-
-fn youtube_music_lyrics_auth(
-    server: &config::MusicServer,
-) -> Option<server::lyrics::YouTubeMusicLyricsAuth> {
-    if server.service != config::MusicService::YtMusic || server.yt_anonymous {
-        return None;
-    }
-    let cookies = server.access_token.clone().filter(|c| !c.is_empty())?;
-    Some(server::lyrics::YouTubeMusicLyricsAuth {
-        cookies,
-        account: server.account.clone(),
-    })
 }
 
 fn ranked(row: db::NamePlays) -> api::Ranked {
@@ -1217,32 +1236,6 @@ mod tests {
 
         let latin = server::lyrics::Lyrics::Plain("hello\nworld".into());
         assert!(lyrics_view(latin, true).plain_romanized.is_empty());
-    }
-
-    #[test]
-    fn youtube_music_lyrics_carry_the_chosen_brand_account() {
-        let mut server = config::MusicServer::new_with_service(
-            "YouTube Music".into(),
-            String::new(),
-            config::MusicService::YtMusic,
-        );
-        server.access_token = Some("SAPISID=abc".into());
-        server.account = Some("4242".into());
-        let auth = youtube_music_lyrics_auth(&server).expect("signed in");
-        assert_eq!(auth.cookies, "SAPISID=abc");
-        assert_eq!(auth.account.as_deref(), Some("4242"));
-
-        server.account = None;
-        let own = youtube_music_lyrics_auth(&server).expect("signed in");
-        assert_eq!(own.account, None);
-
-        server.access_token = Some(String::new());
-        assert_eq!(youtube_music_lyrics_auth(&server), None);
-
-        let mut jellyfin = server.clone();
-        jellyfin.service = config::MusicService::Jellyfin;
-        jellyfin.access_token = Some("token".into());
-        assert_eq!(youtube_music_lyrics_auth(&jellyfin), None);
     }
 
     fn track(n: usize, artist: &str) -> Track {
@@ -1610,6 +1603,66 @@ mod tests {
             .expect_err("a key no one can name");
         assert_eq!(refused.code, api::ErrorCode::NotFound);
         assert!(refused.message.contains("nobody"), "{}", refused.message);
+    }
+
+    #[tokio::test]
+    async fn duplicate_track_keys_keep_every_entry_and_their_indices() {
+        let (_dir, library) = library_with_catalog().await;
+        let library = Arc::new(library);
+
+        let keys = vec![
+            "/lib/0.flac".into(),
+            "/lib/1.flac".into(),
+            "/lib/0.flac".into(),
+            "/lib/2.flac".into(),
+            "unseen".into(),
+            "unseen".into(),
+        ];
+        let tracks = library
+            .materialize(&QueueContext::Tracks { keys: keys.clone() })
+            .await
+            .expect("duplicate keys materialize");
+        assert_eq!(
+            titles(&tracks),
+            [
+                "song 0",
+                "song 1",
+                "song 0",
+                "song 2",
+                "remote unseen",
+                "remote unseen",
+            ]
+        );
+
+        let player =
+            player::player::Player::try_with_sink(Box::new(player::engine::NullSink::new()))
+                .expect("headless player");
+        let session = SessionHandle::spawn_with_player(
+            library.clone(),
+            player,
+            crate::PlaybackServices::default(),
+        );
+        session
+            .set_queue(api::SetQueueRequest {
+                mode: api::QueueMode::Replace,
+                context: QueueContext::Tracks { keys },
+                start_index: Some(3),
+                shuffle: Some(false),
+            })
+            .await
+            .expect("set queue");
+        let window = session
+            .queue_window(Page::default())
+            .await
+            .expect("queue window");
+        assert_eq!(window.total, 6);
+        assert_eq!(window.items[3].track.title, "song 2");
+        let state = session.state();
+        assert_eq!(state.queue.index, Some(3));
+        assert_eq!(
+            state.track.as_ref().map(|track| track.title.as_str()),
+            Some("song 2")
+        );
     }
 
     /// Offline mode on a source across the internet lists only songs with a copy here, and its search never leaves the library.

@@ -242,6 +242,7 @@ playlist_name_input = Nome da playlist
 browser_sign_in_needs_host = O início de sessão no navegador precisa de acesso ao anfitrião. Execute o comando abaixo e reinicie o kopuz.
 browser_playback_needs_host = A reprodução é feita num navegador no anfitrião, ao qual este Flatpak ainda não tem acesso. Execute o comando abaixo e reinicie o kopuz.
 experimental = experimental
+sponsored = sponsored
 copy = Copy
 media_server = Servidor de media
 saved_servers = Servidores guardados
@@ -900,6 +901,7 @@ job_scheduled = Scheduled
 job_done = Finished
 job_stopped = Stopped
 removed_from_queue = Removed "{ $title }" from the queue
+queue_replaced = Fila substituída
 unfavorited_count = Removed { $count } from Favorites
 track_removed_from_playlist = Removed from the playlist
 interface_notifications = Notifications
@@ -1087,6 +1089,19 @@ music_uploaded =
        *[other] Uploaded { $count } files.
     }
 music_upload_too_large = Audio files must be no larger than 500 MiB.
+upload_tags_hint = Title, artist, genre and cover come from each file's tags. A file can be up to 500 MiB.
+upload_drop_hint = Drop audio files here
+upload_choose_files = Choose files
+upload_album_from_tags = From each file's tags
+upload_album_new = New album…
+upload_album_artist_hint = From the first file's tags
+upload_album_too_large = An album can be no larger than 500 MiB in one upload.
+upload_done = Uploaded
+upload_start =
+    { $count ->
+        [one] Upload { $count } file
+       *[other] Upload { $count } files
+    }
 cloud_storage_loading = Loading storage usage…
 
 smb_url_placeholder = smb://nas/Music
@@ -1278,8 +1293,8 @@ removable_listen_help = Switch to this disc and start listening? It stays availa
 removable_later = Not now
 removable_listen = Listen
 removable_temporary = Temporary — until ejected
-discord_presence_upload_cover = Upload local covers for Discord
-discord_presence_upload_cover_help = When a local song has no cover MusicBrainz or iTunes can find, its embedded art is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
+discord_presence_upload_cover = Upload covers Discord can't reach
+discord_presence_upload_cover_help = When a song has no cover MusicBrainz or iTunes can find, its own art (embedded in a local file, or from your Subsonic server) is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
 discord_presence_listen_button = Show a "Listen on Kopuz" button
 discord_presence_listen_button_help = For songs from a source anyone can play, such as YouTube Music, your Discord card gets a button that starts the song where you are in it, followed by what you have queued. Friends without Kopuz land on its download page.
 listen_link_playing = Playing the shared song
@@ -1316,6 +1331,7 @@ interface_notifications_track_in_app = Na app
 interface_notifications_track_desktop = Notificação do ambiente de trabalho
 player_on_other_display = Leitor no outro ecrã
 import_playlist_link = Importar ligação de lista do Spotify
+listening_day = 24 horas
 listening_week = 7 dias
 listening_month = 30 dias
 listening_year = Ano
@@ -1414,3 +1430,152 @@ hub_key_code_hint = Keep this code somewhere safe. Anyone with it can read your 
 hub_key_copy = Copy
 hub_key_copied = Recovery code copied
 hub_key_needed = Needs encryption key
+
+# Comandos de lista e barra lateral
+tracks_removed_from_playlist =
+    { $count ->
+        [one] { $count } faixa removida da lista de reprodução
+       *[other] { $count } faixas removidas da lista de reprodução
+    }
+playlist_track_move_up = Mover faixa para cima na lista de reprodução
+playlist_track_move_down = Mover faixa para baixo na lista de reprodução
+panel_move_up = Mover para cima na barra lateral
+panel_move_down = Mover para baixo na barra lateral
+panel_reset_order = Repor ordem da barra lateral
+panel_order_reset = Ordem da barra lateral reposta
+switch_to_source = Mudar para { $source }
+delete_from_disk = Apagar do disco
+remove_from_library = Remover da biblioteca
+delete_tracks_disk_body =
+    { $count ->
+        [one] “{ $name }” será apagada do disco. Esta ação não pode ser anulada.
+       *[other] { $count } faixas serão apagadas do disco. Esta ação não pode ser anulada.
+    }
+delete_tracks_library_body =
+    { $count ->
+        [one] “{ $name }” será removida da biblioteca.
+       *[other] { $count } faixas serão removidas da biblioteca.
+    }
+album_delete_disk_body = “{ $name }” e as suas faixas serão apagadas do disco. Esta ação não pode ser anulada.
+album_delete_cache_body = “{ $name }” será removido da cache.
+playlist_delete_local_body = “{ $name }” será apagada. As suas faixas continuam na biblioteca.
+folder_delete_body = A pasta “{ $name }” será apagada. As listas que contém são mantidas.
+shortcuts_reassign = Usar aqui
+
+# Componentes partilhados
+unmute = Reativar som
+step_down = Diminuir
+step_up = Aumentar
+seek_position = Posição de reprodução
+form_discard_title = Descartar as alterações?
+form_discard_body = As alterações não guardadas serão perdidas.
+color_invalid = Introduza uma cor no formato #rrggbb.
+remove_cover_body = A imagem atual será removida.
+radio_live = Em direto
+radio_connecting = A ligar…
+radio_no_streams = Esta estação não tem streams
+radio_pin = Adicionar aos selecionados
+radio_unpin = Remover dos selecionados
+radio_more_streams = Mostrar todos os { $count } streams
+radio_fewer_streams = Mostrar menos streams
+column_move_left = Mover { $column } para a esquerda
+column_move_right = Mover { $column } para a direita
+
+# Páginas: início, biblioteca, listas, rádio
+reset_home_confirm = Repor cada secção do Início no lugar e mostrar de novo as ocultas?
+hero_shorter = Tornar o álbum em destaque mais baixo
+hero_taller = Tornar o álbum em destaque mais alto
+for_you_failed = Não foi possível carregar a sua mistura
+source_signed_out_discover = Inicie sessão em { $source } para explorar o Descobrir.
+server_playlist_detail = Lista do servidor · { $detail }
+cd_rip_hide = Ocultar
+cd_rip_runs_on = A extração continua em segundo plano.
+no_artists_found = Ainda não há artistas na sua biblioteca
+playlist_tracks_unavailable = Estas faixas ainda não estão na sua biblioteca
+playlist_tracks_unavailable_detail = Aparecem quando a biblioteca for sincronizada.
+playlist_folder_empty = Esta pasta está vazia
+playlist_folder_empty_detail = Mova uma lista para aqui a partir do menu.
+radio_no_stations = Nenhuma estação disponível de momento
+radio_showing_top = Top { $count }
+radio_selected_hidden =
+    { $count ->
+        [one] { $count } estação selecionada oculta pela pesquisa
+       *[other] { $count } estações selecionadas ocultas pela pesquisa
+    }
+
+# Páginas: definições, configuração inicial, letras, metadados
+settings_locked_count =
+    { $count ->
+        [one] { $count } definição está fixada fora da aplicação e não pode ser alterada aqui.
+       *[other] { $count } definições estão fixadas fora da aplicação e não podem ser alteradas aqui.
+    }
+theme_delete_body = “{ $name }” será apagado definitivamente.
+theme_delete_in_use_body = “{ $name }” será apagado definitivamente e o Kopuz volta ao tema predefinido.
+theme_name_required = Dê um nome ao tema antes de o guardar.
+theme_contrast_low = O texto é difícil de ler neste fundo (contraste { $ratio }:1, o ideal é 4,5:1).
+custom_font_overridden = Não está em uso: o tipo de letra da interface { $font }, em Interface, toma o seu lugar.
+reduce_animations_overrides_motion = Enquanto isto estiver ativo, a definição Movimento em Interface não tem efeito.
+interface_motion_overridden = Reduzir animações está ativo em Aparência, por isso o movimento continua desligado.
+interface_font_overrides_file = Esta família é usada em vez do ficheiro de tipo de letra personalizado escolhido em Aparência.
+eq_applies_when_on = Ative o equalizador para ouvir estas alterações.
+logs_open_failed = Não foi possível abrir a pasta dos registos: { $error }
+logs_export_failed = Não foi possível exportar os registos: { $error }
+logs_exported = Registos exportados.
+plugin_remove_body = { $name } é removido do Kopuz. As fontes e integrações que acrescentou deixam de funcionar.
+source_delete_body = “{ $name }” e o seu início de sessão são removidos, e as faixas saem da biblioteca.
+folder_removed = { $folder } removida desta fonte.
+radio_registry_removed = { $url } removido.
+radio_registry_enabled = { $url } está ativo.
+radio_registry_url = URL do registo
+username_required = Introduza o seu nome de utilizador.
+password_required = Introduza a sua palavra-passe.
+music_upload_read_failed = Não foi possível ler este ficheiro: { $error }
+lyrics_load_failed = Não foi possível carregar as letras
+lyrics_idle = As letras aparecem aqui quando uma música estiver a tocar.
+onboarding_connect_slow = Isto está a demorar mais do que o habitual. Verifique o endereço ou tente novamente.
+onboarding_skip_hint = Pode voltar a executar a configuração em Definições, Geral.
+onboarding_source_removed = { $name } removido.
+onboarding_ready_no_source = Pode adicionar música a qualquer momento em Definições, Biblioteca.
+onboarding_ready_title = Configuração concluída
+palette_search_failed = Não foi possível pesquisar
+downloads_status = Transferências: { $pending } em fila, { $failed } com falha
+metadata_batch_progress = A guardar { $done } de { $total }…
+metadata_batch_saved =
+    { $count ->
+        [one] { $count } faixa atualizada.
+       *[other] { $count } faixas atualizadas.
+    }
+cover_read_failed = Não foi possível ler esta imagem: { $error }
+more_options = Mais opções
+folder_name_required = O nome da pasta é obrigatório
+playlist_link_required = Cole a ligação de uma lista de reprodução
+prompt_answer_required = Introduza uma resposta
+onboarding_connect_slow_no_address = Isto está a demorar mais do que o habitual. Tente novamente daqui a pouco.
+listening_show_stats = Mostrar estatísticas de audição
+listening_hide_stats = Ocultar estatísticas de audição
+
+marketplace = Marketplace
+marketplace_themes = Temas
+marketplace_themes_description = Explora e instala temas partilhados pela comunidade.
+marketplace_themes_empty = Ainda não existem temas da comunidade. Partilha o teu em Aspeto nas Definições.
+marketplace_themes_unreachable = Não foi possível aceder ao marketplace de temas: { $error }
+marketplace_theme_apply = Aplicar
+marketplace_theme_active = Ativo
+marketplace_theme_open_editor = Abrir editor de temas
+theme_share_marketplace = Partilhar no Marketplace
+theme_share_author = Autor
+theme_share_author_placeholder = O teu nome ou identificador
+theme_share_author_required = Introduz um nome de autor antes de publicar.
+theme_share_description = Descrição
+theme_share_description_placeholder = Descrição curta (opcional)
+theme_share_publish = Publicar
+theme_share_published = Tema publicado no Marketplace.
+theme_quick_start = Início rápido
+theme_from_preset = Começar de uma predefinição
+theme_seed_color = Cor base
+theme_generate = Gerar
+theme_from_image = A partir de imagem
+theme_from_cover = Da faixa em reprodução
+theme_image_failed = Não foi possível extrair cores dessa imagem.
+theme_live_preview = Pré-visualização em direto
+theme_reset = Repor

@@ -1,4 +1,6 @@
-//! Plugins: the ones the daemon runs, and what its marketplace offers.
+//! Plugins and community themes: what the daemon runs, and what the marketplace offers.
+
+use std::collections::BTreeMap;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum PluginOrigin {
@@ -58,6 +60,7 @@ impl PluginInfo {
             (LIBRARY_GRANT, self.reads_library),
             (AUDIO_GRANT, self.reads_audio),
             (STORAGE_GRANT, self.keeps_storage),
+            (FOLDERS_GRANT, self.reads_folders),
         ];
         for (grant, held) in asked {
             if held || adds(grant) {
@@ -90,8 +93,16 @@ pub const LIBRARY_GRANT: &str = "$library:read";
 pub const AUDIO_GRANT: &str = "$audio:read";
 /// In [`PluginUpdate::added_hosts`], no host: the update newly asks to keep a store of its own.
 pub const STORAGE_GRANT: &str = "$storage:own";
+/// In [`PluginUpdate::added_hosts`], no host: the update newly asks to read user-chosen folders.
+pub const FOLDERS_GRANT: &str = "$folders:read";
 
-const GRANTS: [&str; 4] = [PLAYBACK_GRANT, LIBRARY_GRANT, AUDIO_GRANT, STORAGE_GRANT];
+const GRANTS: [&str; 5] = [
+    PLAYBACK_GRANT,
+    LIBRARY_GRANT,
+    AUDIO_GRANT,
+    STORAGE_GRANT,
+    FOLDERS_GRANT,
+];
 
 impl PluginUpdate {
     /// The hosts it reaches that the installed version does not.
@@ -113,6 +124,31 @@ impl PluginUpdate {
 pub struct PluginCatalog {
     pub plugins: Vec<PluginInfo>,
     pub marketplace_error: Option<String>,
+}
+
+/// A community-shared theme listed in the marketplace.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct CommunityTheme {
+    pub id: String,
+    pub name: String,
+    pub author: String,
+    pub description: String,
+    pub vars: BTreeMap<String, String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ThemeCatalog {
+    pub themes: Vec<CommunityTheme>,
+    pub marketplace_error: Option<String>,
+}
+
+/// A custom theme submitted from the in-app theme editor to the community marketplace.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ThemeSubmission {
+    pub name: String,
+    pub author: String,
+    pub description: String,
+    pub vars: BTreeMap<String, String>,
 }
 
 /// Where the app offers a plugin's action.

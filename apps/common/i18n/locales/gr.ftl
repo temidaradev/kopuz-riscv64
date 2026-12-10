@@ -208,6 +208,7 @@ playlist_name_input = Όνομα Λίστας Αναπαραγωγής
 browser_sign_in_needs_host = Η σύνδεση μέσω προγράμματος περιήγησης χρειάζεται πρόσβαση στο σύστημα υποδοχής. Εκτελέστε την παρακάτω εντολή και επανεκκινήστε το kopuz.
 browser_playback_needs_host = Η αναπαραγωγή γίνεται σε πρόγραμμα περιήγησης στο σύστημα υποδοχής, στο οποίο αυτό το Flatpak δεν έχει ακόμη πρόσβαση. Εκτελέστε την παρακάτω εντολή και επανεκκινήστε το kopuz.
 experimental = experimental
+sponsored = sponsored
 copy = Copy
 media_server = Διακομιστής Μέσων
 saved_servers = Αποθηκευμένοι Διακομιστές
@@ -898,6 +899,7 @@ job_scheduled = Scheduled
 job_done = Finished
 job_stopped = Stopped
 removed_from_queue = Removed "{ $title }" from the queue
+queue_replaced = Η ουρά αντικαταστάθηκε
 unfavorited_count = Removed { $count } from Favorites
 track_removed_from_playlist = Removed from the playlist
 interface_notifications = Notifications
@@ -1085,6 +1087,19 @@ music_uploaded =
        *[other] Uploaded { $count } files.
     }
 music_upload_too_large = Audio files must be no larger than 500 MiB.
+upload_tags_hint = Title, artist, genre and cover come from each file's tags. A file can be up to 500 MiB.
+upload_drop_hint = Drop audio files here
+upload_choose_files = Choose files
+upload_album_from_tags = From each file's tags
+upload_album_new = New album…
+upload_album_artist_hint = From the first file's tags
+upload_album_too_large = An album can be no larger than 500 MiB in one upload.
+upload_done = Uploaded
+upload_start =
+    { $count ->
+        [one] Upload { $count } file
+       *[other] Upload { $count } files
+    }
 cloud_storage_loading = Loading storage usage…
 
 smb_url_placeholder = smb://nas/Music
@@ -1276,8 +1291,8 @@ removable_listen_help = Switch to this disc and start listening? It stays availa
 removable_later = Not now
 removable_listen = Listen
 removable_temporary = Temporary — until ejected
-discord_presence_upload_cover = Upload local covers for Discord
-discord_presence_upload_cover_help = When a local song has no cover MusicBrainz or iTunes can find, its embedded art is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
+discord_presence_upload_cover = Upload covers Discord can't reach
+discord_presence_upload_cover_help = When a song has no cover MusicBrainz or iTunes can find, its own art (embedded in a local file, or from your Subsonic server) is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
 discord_presence_listen_button = Show a "Listen on Kopuz" button
 discord_presence_listen_button_help = For songs from a source anyone can play, such as YouTube Music, your Discord card gets a button that starts the song where you are in it, followed by what you have queued. Friends without Kopuz land on its download page.
 listen_link_playing = Playing the shared song
@@ -1314,6 +1329,7 @@ interface_notifications_track_in_app = Μέσα στην εφαρμογή
 interface_notifications_track_desktop = Ειδοποίηση επιφάνειας εργασίας
 player_on_other_display = Πρόγραμμα αναπαραγωγής στην άλλη οθόνη
 import_playlist_link = Εισαγωγή συνδέσμου λίστας Spotify
+listening_day = 24 ώρες
 listening_week = 7 ημέρες
 listening_month = 30 ημέρες
 listening_year = Έτος
@@ -1412,3 +1428,152 @@ hub_key_code_hint = Keep this code somewhere safe. Anyone with it can read your 
 hub_key_copy = Copy
 hub_key_copied = Recovery code copied
 hub_key_needed = Needs encryption key
+
+# Εντολές λίστας αναπαραγωγής και πλαϊνής μπάρας
+tracks_removed_from_playlist =
+    { $count ->
+        [one] Αφαιρέθηκε { $count } κομμάτι από τη λίστα αναπαραγωγής
+       *[other] Αφαιρέθηκαν { $count } κομμάτια από τη λίστα αναπαραγωγής
+    }
+playlist_track_move_up = Μετακίνηση κομματιού πάνω στη λίστα αναπαραγωγής
+playlist_track_move_down = Μετακίνηση κομματιού κάτω στη λίστα αναπαραγωγής
+panel_move_up = Μετακίνηση πάνω στην πλαϊνή μπάρα
+panel_move_down = Μετακίνηση κάτω στην πλαϊνή μπάρα
+panel_reset_order = Επαναφορά σειράς πλαϊνής μπάρας
+panel_order_reset = Η σειρά της πλαϊνής μπάρας επαναφέρθηκε
+switch_to_source = Εναλλαγή σε { $source }
+delete_from_disk = Διαγραφή από τον δίσκο
+remove_from_library = Αφαίρεση από τη βιβλιοθήκη
+delete_tracks_disk_body =
+    { $count ->
+        [one] Το «{ $name }» θα διαγραφεί από τον δίσκο. Αυτό δεν μπορεί να αναιρεθεί.
+       *[other] Τα { $count } κομμάτια θα διαγραφούν από τον δίσκο. Αυτό δεν μπορεί να αναιρεθεί.
+    }
+delete_tracks_library_body =
+    { $count ->
+        [one] Το «{ $name }» θα αφαιρεθεί από τη βιβλιοθήκη σας.
+       *[other] Τα { $count } κομμάτια θα αφαιρεθούν από τη βιβλιοθήκη σας.
+    }
+album_delete_disk_body = Το «{ $name }» και τα κομμάτια του θα διαγραφούν από τον δίσκο. Αυτό δεν μπορεί να αναιρεθεί.
+album_delete_cache_body = Το «{ $name }» θα αφαιρεθεί από την προσωρινή μνήμη.
+playlist_delete_local_body = Η λίστα «{ $name }» θα διαγραφεί. Τα κομμάτια της παραμένουν στη βιβλιοθήκη σας.
+folder_delete_body = Ο φάκελος «{ $name }» θα διαγραφεί. Οι λίστες αναπαραγωγής που περιέχει διατηρούνται.
+shortcuts_reassign = Χρήση εδώ
+
+# Κοινά στοιχεία
+unmute = Ενεργοποίηση ήχου
+step_down = Μείωση
+step_up = Αύξηση
+seek_position = Θέση αναπαραγωγής
+form_discard_title = Απόρριψη αλλαγών;
+form_discard_body = Οι μη αποθηκευμένες αλλαγές σας θα χαθούν.
+color_invalid = Εισαγάγετε χρώμα στη μορφή #rrggbb.
+remove_cover_body = Η τρέχουσα εικόνα θα αφαιρεθεί.
+radio_live = Ζωντανά
+radio_connecting = Σύνδεση…
+radio_no_streams = Αυτός ο σταθμός δεν έχει ροές
+radio_pin = Προσθήκη στα επιλεγμένα
+radio_unpin = Αφαίρεση από τα επιλεγμένα
+radio_more_streams = Εμφάνιση και των { $count } ροών
+radio_fewer_streams = Εμφάνιση λιγότερων ροών
+column_move_left = Μετακίνηση της στήλης { $column } αριστερά
+column_move_right = Μετακίνηση της στήλης { $column } δεξιά
+
+# Σελίδες: αρχική, βιβλιοθήκη, λίστες αναπαραγωγής, ραδιόφωνο
+reset_home_confirm = Να επανέλθει κάθε ενότητα της Αρχικής στη θέση της και να εμφανιστούν ξανά όσες είναι κρυφές;
+hero_shorter = Μικρότερο ύψος για το επιλεγμένο άλμπουμ
+hero_taller = Μεγαλύτερο ύψος για το επιλεγμένο άλμπουμ
+for_you_failed = Δεν ήταν δυνατή η φόρτωση του μείγματός σας
+source_signed_out_discover = Συνδεθείτε στο { $source } για να περιηγηθείτε στην Ανακάλυψη.
+server_playlist_detail = Λίστα αναπαραγωγής διακομιστή · { $detail }
+cd_rip_hide = Απόκρυψη
+cd_rip_runs_on = Η εξαγωγή συνεχίζεται στο παρασκήνιο.
+no_artists_found = Δεν υπάρχουν ακόμη καλλιτέχνες στη βιβλιοθήκη σας
+playlist_tracks_unavailable = Αυτά τα κομμάτια δεν βρίσκονται ακόμη στη βιβλιοθήκη σας
+playlist_tracks_unavailable_detail = Εμφανίζονται όταν συγχρονιστεί η βιβλιοθήκη.
+playlist_folder_empty = Ο φάκελος είναι άδειος
+playlist_folder_empty_detail = Μετακινήστε μια λίστα εδώ από το μενού της.
+radio_no_stations = Δεν υπάρχουν διαθέσιμοι σταθμοί αυτή τη στιγμή
+radio_showing_top = Κορυφαίοι { $count }
+radio_selected_hidden =
+    { $count ->
+        [one] { $count } επιλεγμένος σταθμός κρύβεται από την αναζήτηση
+       *[other] { $count } επιλεγμένοι σταθμοί κρύβονται από την αναζήτηση
+    }
+
+# Σελίδες: ρυθμίσεις, αρχική ρύθμιση, στίχοι, μεταδεδομένα
+settings_locked_count =
+    { $count ->
+        [one] { $count } ρύθμιση είναι κλειδωμένη εκτός εφαρμογής και δεν μπορεί να αλλάξει εδώ.
+       *[other] { $count } ρυθμίσεις είναι κλειδωμένες εκτός εφαρμογής και δεν μπορούν να αλλάξουν εδώ.
+    }
+theme_delete_body = Το «{ $name }» θα διαγραφεί οριστικά.
+theme_delete_in_use_body = Το «{ $name }» θα διαγραφεί οριστικά και το Kopuz θα επιστρέψει στο προεπιλεγμένο θέμα.
+theme_name_required = Δώστε ένα όνομα στο θέμα πριν το αποθηκεύσετε.
+theme_contrast_low = Το κείμενο δυσκολεύει την ανάγνωση σε αυτό το φόντο (αντίθεση { $ratio }:1, στόχος 4,5:1).
+custom_font_overridden = Δεν χρησιμοποιείται: στη θέση της μπαίνει η γραμματοσειρά διεπαφής { $font } από την ενότητα Διεπαφή.
+reduce_animations_overrides_motion = Όσο είναι ενεργή, η ρύθμιση Κίνηση στη Διεπαφή δεν έχει επίδραση.
+interface_motion_overridden = Η Μείωση κίνησης είναι ενεργή στην Εμφάνιση, οπότε η κίνηση παραμένει απενεργοποιημένη.
+interface_font_overrides_file = Αυτή η οικογένεια χρησιμοποιείται αντί για το αρχείο προσαρμοσμένης γραμματοσειράς που επιλέχθηκε στην Εμφάνιση.
+eq_applies_when_on = Ενεργοποιήστε τον ισοσταθμιστή για να ακούσετε αυτές τις αλλαγές.
+logs_open_failed = Δεν ήταν δυνατό το άνοιγμα του φακέλου αρχείων καταγραφής: { $error }
+logs_export_failed = Δεν ήταν δυνατή η εξαγωγή των αρχείων καταγραφής: { $error }
+logs_exported = Τα αρχεία καταγραφής εξήχθησαν.
+plugin_remove_body = Το { $name } αφαιρείται από το Kopuz. Οι πηγές και οι ενσωματώσεις που πρόσθεσε σταματούν να λειτουργούν.
+source_delete_body = Το «{ $name }» και η σύνδεσή του αφαιρούνται, και τα κομμάτια του φεύγουν από τη βιβλιοθήκη σας.
+folder_removed = Αφαιρέθηκε το { $folder } από αυτήν την πηγή.
+radio_registry_removed = Αφαιρέθηκε το { $url }.
+radio_registry_enabled = Το { $url } είναι ενεργό.
+radio_registry_url = URL μητρώου
+username_required = Εισαγάγετε το όνομα χρήστη σας.
+password_required = Εισαγάγετε τον κωδικό σας.
+music_upload_read_failed = Δεν ήταν δυνατή η ανάγνωση του αρχείου: { $error }
+lyrics_load_failed = Δεν ήταν δυνατή η φόρτωση των στίχων
+lyrics_idle = Οι στίχοι εμφανίζονται εδώ όταν παίζει ένα τραγούδι.
+onboarding_connect_slow = Αυτό διαρκεί περισσότερο από το συνηθισμένο. Ελέγξτε τη διεύθυνση ή δοκιμάστε ξανά.
+onboarding_skip_hint = Μπορείτε να εκτελέσετε ξανά τη ρύθμιση από τις Ρυθμίσεις, Γενικά.
+onboarding_source_removed = Αφαιρέθηκε το { $name }.
+onboarding_ready_no_source = Μπορείτε να προσθέσετε μουσική οποτεδήποτε από τις Ρυθμίσεις, Βιβλιοθήκη.
+onboarding_ready_title = Η ρύθμιση ολοκληρώθηκε
+palette_search_failed = Δεν ήταν δυνατή η αναζήτηση
+downloads_status = Λήψεις: { $pending } σε αναμονή, { $failed } απέτυχαν
+metadata_batch_progress = Αποθήκευση { $done } από { $total }…
+metadata_batch_saved =
+    { $count ->
+        [one] Ενημερώθηκε { $count } κομμάτι.
+       *[other] Ενημερώθηκαν { $count } κομμάτια.
+    }
+cover_read_failed = Δεν ήταν δυνατή η ανάγνωση της εικόνας: { $error }
+more_options = Περισσότερες επιλογές
+folder_name_required = Απαιτείται όνομα φακέλου
+playlist_link_required = Επικολλήστε έναν σύνδεσμο λίστας αναπαραγωγής
+prompt_answer_required = Εισαγάγετε μια απάντηση
+onboarding_connect_slow_no_address = Αυτό διαρκεί περισσότερο από το συνηθισμένο. Δοκιμάστε ξανά σε λίγο.
+listening_show_stats = Εμφάνιση στατιστικών ακρόασης
+listening_hide_stats = Απόκρυψη στατιστικών ακρόασης
+
+marketplace = Αγορά
+marketplace_themes = Θέματα
+marketplace_themes_description = Περιηγηθείτε και εγκαταστήστε θέματα που μοιράστηκε η κοινότητα.
+marketplace_themes_empty = Δεν υπάρχουν ακόμη θέματα κοινότητας. Μοιραστείτε το δικό σας από την Εμφάνιση στις Ρυθμίσεις.
+marketplace_themes_unreachable = Αδυναμία σύνδεσης με την αγορά θεμάτων: { $error }
+marketplace_theme_apply = Εφαρμογή
+marketplace_theme_active = Ενεργό
+marketplace_theme_open_editor = Άνοιγμα επεξεργαστή θεμάτων
+theme_share_marketplace = Κοινοποίηση στην Αγορά
+theme_share_author = Δημιουργός
+theme_share_author_placeholder = Το όνομα ή ψευδώνυμό σας
+theme_share_author_required = Εισαγάγετε όνομα δημιουργού πριν τη δημοσίευση.
+theme_share_description = Περιγραφή
+theme_share_description_placeholder = Σύντομη περιγραφή (προαιρετικό)
+theme_share_publish = Δημοσίευση
+theme_share_published = Το θέμα δημοσιεύτηκε στην Αγορά.
+theme_quick_start = Γρήγορη εκκίνηση
+theme_from_preset = Έναρξη από προεπιλογή
+theme_seed_color = Βασικό χρώμα
+theme_generate = Δημιουργία
+theme_from_image = Από εικόνα
+theme_from_cover = Από το τρέχον κομμάτι
+theme_image_failed = Δεν ήταν δυνατή η εξαγωγή χρωμάτων από αυτή την εικόνα.
+theme_live_preview = Ζωντανή προεπισκόπηση
+theme_reset = Επαναφορά

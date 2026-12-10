@@ -255,6 +255,7 @@ playlist_name_input = Tên danh sách phát
 browser_sign_in_needs_host = Đăng nhập qua trình duyệt cần quyền truy cập vào máy chủ. Hãy chạy lệnh bên dưới và khởi động lại kopuz.
 browser_playback_needs_host = Việc phát nhạc chạy trong trình duyệt trên máy chủ, nơi Flatpak này chưa thể truy cập. Hãy chạy lệnh bên dưới và khởi động lại kopuz.
 experimental = experimental
+sponsored = sponsored
 copy = Copy
 media_server = Máy chủ media
 saved_servers = Máy chủ đã lưu
@@ -856,6 +857,7 @@ job_scheduled = Scheduled
 job_done = Finished
 job_stopped = Stopped
 removed_from_queue = Removed "{ $title }" from the queue
+queue_replaced = Đã thay thế hàng đợi
 unfavorited_count = Removed { $count } from Favorites
 track_removed_from_playlist = Removed from the playlist
 interface_notifications = Notifications
@@ -1042,6 +1044,19 @@ music_uploaded =
        *[other] Uploaded { $count } files.
     }
 music_upload_too_large = Audio files must be no larger than 500 MiB.
+upload_tags_hint = Title, artist, genre and cover come from each file's tags. A file can be up to 500 MiB.
+upload_drop_hint = Drop audio files here
+upload_choose_files = Choose files
+upload_album_from_tags = From each file's tags
+upload_album_new = New album…
+upload_album_artist_hint = From the first file's tags
+upload_album_too_large = An album can be no larger than 500 MiB in one upload.
+upload_done = Uploaded
+upload_start =
+    { $count ->
+        [one] Upload { $count } file
+       *[other] Upload { $count } files
+    }
 cloud_storage_loading = Loading storage usage…
 
 smb_url_placeholder = smb://nas/Music
@@ -1233,8 +1248,8 @@ removable_listen_help = Switch to this disc and start listening? It stays availa
 removable_later = Not now
 removable_listen = Listen
 removable_temporary = Temporary — until ejected
-discord_presence_upload_cover = Upload local covers for Discord
-discord_presence_upload_cover_help = When a local song has no cover MusicBrainz or iTunes can find, its embedded art is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
+discord_presence_upload_cover = Upload covers Discord can't reach
+discord_presence_upload_cover_help = When a song has no cover MusicBrainz or iTunes can find, its own art (embedded in a local file, or from your Subsonic server) is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
 discord_presence_listen_button = Show a "Listen on Kopuz" button
 discord_presence_listen_button_help = For songs from a source anyone can play, such as YouTube Music, your Discord card gets a button that starts the song where you are in it, followed by what you have queued. Friends without Kopuz land on its download page.
 listen_link_playing = Playing the shared song
@@ -1271,6 +1286,7 @@ interface_notifications_track_in_app = Trong ứng dụng
 interface_notifications_track_desktop = Thông báo trên màn hình
 player_on_other_display = Trình phát trên màn hình kia
 import_playlist_link = Nhập liên kết danh sách phát Spotify
+listening_day = 24 giờ
 listening_week = 7 ngày
 listening_month = 30 ngày
 listening_year = Năm
@@ -1369,3 +1385,152 @@ hub_key_code_hint = Keep this code somewhere safe. Anyone with it can read your 
 hub_key_copy = Copy
 hub_key_copied = Recovery code copied
 hub_key_needed = Needs encryption key
+
+# Lệnh danh sách phát & thanh bên
+tracks_removed_from_playlist =
+    { $count ->
+        [one] Đã xóa { $count } bài hát khỏi danh sách phát
+       *[other] Đã xóa { $count } bài hát khỏi danh sách phát
+    }
+playlist_track_move_up = Di chuyển bài hát lên trong danh sách phát
+playlist_track_move_down = Di chuyển bài hát xuống trong danh sách phát
+panel_move_up = Di chuyển lên trong thanh bên
+panel_move_down = Di chuyển xuống trong thanh bên
+panel_reset_order = Đặt lại thứ tự thanh bên
+panel_order_reset = Đã đặt lại thứ tự thanh bên
+switch_to_source = Chuyển sang { $source }
+delete_from_disk = Xóa khỏi đĩa
+remove_from_library = Xóa khỏi thư viện
+delete_tracks_disk_body =
+    { $count ->
+        [one] “{ $name }” sẽ bị xóa khỏi đĩa. Không thể hoàn tác.
+       *[other] { $count } bài hát sẽ bị xóa khỏi đĩa. Không thể hoàn tác.
+    }
+delete_tracks_library_body =
+    { $count ->
+        [one] “{ $name }” sẽ bị xóa khỏi thư viện của bạn.
+       *[other] { $count } bài hát sẽ bị xóa khỏi thư viện của bạn.
+    }
+album_delete_disk_body = “{ $name }” và các bài hát trong đó sẽ bị xóa khỏi đĩa. Không thể hoàn tác.
+album_delete_cache_body = “{ $name }” sẽ bị xóa khỏi bộ nhớ đệm.
+playlist_delete_local_body = “{ $name }” sẽ bị xóa. Các bài hát trong đó vẫn còn trong thư viện của bạn.
+folder_delete_body = Thư mục “{ $name }” sẽ bị xóa. Các danh sách phát trong thư mục được giữ lại.
+shortcuts_reassign = Dùng ở đây thay thế
+
+# Thành phần dùng chung
+unmute = Bật tiếng
+step_down = Giảm
+step_up = Tăng
+seek_position = Vị trí phát
+form_discard_title = Bỏ các thay đổi?
+form_discard_body = Các thay đổi chưa lưu sẽ bị mất.
+color_invalid = Nhập màu theo dạng #rrggbb.
+remove_cover_body = Ảnh hiện tại sẽ bị gỡ.
+radio_live = Trực tiếp
+radio_connecting = Đang kết nối…
+radio_no_streams = Đài này không có luồng nào
+radio_pin = Thêm vào mục đã chọn
+radio_unpin = Xóa khỏi mục đã chọn
+radio_more_streams = Hiện cả { $count } luồng
+radio_fewer_streams = Hiện ít luồng hơn
+column_move_left = Di chuyển { $column } sang trái
+column_move_right = Di chuyển { $column } sang phải
+
+# Trang: Trang chủ, Thư viện, Danh sách phát, Radio
+reset_home_confirm = Đưa mọi mục trên Trang chủ về vị trí cũ và hiện lại các mục đang ẩn?
+hero_shorter = Làm album nổi bật thấp hơn
+hero_taller = Làm album nổi bật cao hơn
+for_you_failed = Không tải được mix của bạn
+source_signed_out_discover = Đăng nhập { $source } để xem mục Khám phá.
+server_playlist_detail = Danh sách phát trên máy chủ · { $detail }
+cd_rip_hide = Ẩn
+cd_rip_runs_on = Việc trích xuất tiếp tục chạy ở nền.
+no_artists_found = Thư viện của bạn chưa có nghệ sĩ nào
+playlist_tracks_unavailable = Các bài này chưa có trong thư viện của bạn
+playlist_tracks_unavailable_detail = Chúng sẽ hiện sau khi thư viện đồng bộ xong.
+playlist_folder_empty = Thư mục này trống
+playlist_folder_empty_detail = Chuyển một danh sách phát vào đây từ menu của nó.
+radio_no_stations = Hiện không có đài nào
+radio_showing_top = Top { $count }
+radio_selected_hidden =
+    { $count ->
+        [one] { $count } đài đã chọn đang bị ẩn bởi tìm kiếm của bạn
+       *[other] { $count } đài đã chọn đang bị ẩn bởi tìm kiếm của bạn
+    }
+
+# Trang: Cài đặt, Thiết lập ban đầu, Lời bài hát, Siêu dữ liệu
+settings_locked_count =
+    { $count ->
+        [one] { $count } cài đặt được ghim ngoài ứng dụng và không thể thay đổi tại đây.
+       *[other] { $count } cài đặt được ghim ngoài ứng dụng và không thể thay đổi tại đây.
+    }
+theme_delete_body = “{ $name }” sẽ bị xóa vĩnh viễn.
+theme_delete_in_use_body = “{ $name }” sẽ bị xóa vĩnh viễn, và Kopuz sẽ chuyển về chủ đề mặc định.
+theme_name_required = Đặt tên cho chủ đề trước khi lưu.
+theme_contrast_low = Chữ khó đọc trên nền này (độ tương phản { $ratio }:1, nên đạt 4.5:1).
+custom_font_overridden = Không được dùng: phông giao diện { $font } trong mục Giao diện sẽ thay thế.
+reduce_animations_overrides_motion = Khi bật, cài đặt Chuyển động trong Giao diện không có tác dụng.
+interface_motion_overridden = Giảm hiệu ứng đang bật trong Giao diện nên chuyển động vẫn tắt.
+interface_font_overrides_file = Họ phông này được dùng thay cho tệp phông tùy chỉnh đã chọn trong mục Giao diện.
+eq_applies_when_on = Bật bộ cân bằng để nghe các thay đổi này.
+logs_open_failed = Không mở được thư mục nhật ký: { $error }
+logs_export_failed = Không xuất được nhật ký: { $error }
+logs_exported = Đã xuất nhật ký.
+plugin_remove_body = { $name } sẽ bị gỡ khỏi Kopuz. Các nguồn và tích hợp nó thêm vào sẽ ngừng hoạt động.
+source_delete_body = “{ $name }” và thông tin đăng nhập của nó sẽ bị xóa, các bài hát của nó sẽ rời khỏi thư viện.
+folder_removed = Đã gỡ { $folder } khỏi nguồn này.
+radio_registry_removed = Đã xóa { $url }.
+radio_registry_enabled = { $url } đã bật.
+radio_registry_url = URL registry
+username_required = Nhập tên người dùng.
+password_required = Nhập mật khẩu.
+music_upload_read_failed = Không đọc được tệp đó: { $error }
+lyrics_load_failed = Không tải được lời bài hát
+lyrics_idle = Lời bài hát sẽ hiện ở đây khi có bài đang phát.
+onboarding_connect_slow = Việc này mất nhiều thời gian hơn bình thường. Kiểm tra địa chỉ hoặc thử lại.
+onboarding_skip_hint = Bạn có thể chạy lại thiết lập trong Cài đặt, Chung.
+onboarding_source_removed = Đã gỡ { $name }.
+onboarding_ready_no_source = Bạn có thể thêm nhạc bất cứ lúc nào trong Cài đặt, Thư viện.
+onboarding_ready_title = Thiết lập hoàn tất
+palette_search_failed = Không tìm kiếm được
+downloads_status = Tải xuống: { $pending } đang chờ, { $failed } thất bại
+metadata_batch_progress = Đang lưu { $done } / { $total }…
+metadata_batch_saved =
+    { $count ->
+        [one] Đã cập nhật { $count } bài hát.
+       *[other] Đã cập nhật { $count } bài hát.
+    }
+cover_read_failed = Không đọc được ảnh đó: { $error }
+more_options = Tùy chọn khác
+folder_name_required = Cần có tên thư mục
+playlist_link_required = Dán liên kết playlist
+prompt_answer_required = Nhập câu trả lời
+onboarding_connect_slow_no_address = Việc này mất nhiều thời gian hơn bình thường. Vui lòng thử lại sau một lát.
+listening_show_stats = Hiện thống kê nghe nhạc
+listening_hide_stats = Ẩn thống kê nghe nhạc
+
+marketplace = Chợ tiện ích
+marketplace_themes = Giao diện
+marketplace_themes_description = Duyệt và cài đặt giao diện do cộng đồng chia sẻ.
+marketplace_themes_empty = Chưa có giao diện cộng đồng nào. Hãy chia sẻ giao diện của bạn từ mục Giao diện trong Cài đặt.
+marketplace_themes_unreachable = Không thể kết nối tới chợ giao diện: { $error }
+marketplace_theme_apply = Áp dụng
+marketplace_theme_active = Đang dùng
+marketplace_theme_open_editor = Mở trình chỉnh sửa giao diện
+theme_share_marketplace = Chia sẻ lên Chợ
+theme_share_author = Tác giả
+theme_share_author_placeholder = Tên hoặc biệt danh của bạn
+theme_share_author_required = Nhập tên tác giả trước khi đăng.
+theme_share_description = Mô tả
+theme_share_description_placeholder = Mô tả ngắn (không bắt buộc)
+theme_share_publish = Đăng
+theme_share_published = Đã đăng giao diện lên Chợ.
+theme_quick_start = Bắt đầu nhanh
+theme_from_preset = Bắt đầu từ mẫu có sẵn
+theme_seed_color = Màu gốc
+theme_generate = Tạo bảng màu
+theme_from_image = Từ hình ảnh
+theme_from_cover = Từ bài đang phát
+theme_image_failed = Không thể trích xuất màu từ hình ảnh đó.
+theme_live_preview = Xem trước trực tiếp
+theme_reset = Đặt lại

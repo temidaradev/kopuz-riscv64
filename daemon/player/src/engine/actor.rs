@@ -67,7 +67,7 @@ pub struct EngineHandle {
 impl EngineHandle {
     /// Spawn the actor thread. `make_sink` runs on that thread (the sink and
     /// its streams live there); spawn blocks until the sink exists so init
-    /// errors surface synchronously like the old constructor.
+    /// errors surface synchronously.
     pub(crate) fn spawn<F>(make_sink: F) -> Result<Self, PlayerInitError>
     where
         F: FnOnce(&Sender<ActorMsg>) -> Result<Box<dyn AudioSink>, PlayerInitError>
@@ -362,7 +362,7 @@ impl Actor {
 
     fn run(mut self) {
         // Open the output up front so the pipeline is warm (silence until the
-        // first Load), matching the old constructor's behavior.
+        // first Load).
         if let Err(e) = self.open_output(None) {
             tracing::error!(error = %e, "failed to open initial output stream");
         }
@@ -398,8 +398,6 @@ impl Actor {
             && self.rt_rings_outstanding == 0
             && self.pending_device_rebuild.is_none()
     }
-
-    // ── message handling ────────────────────────────────────────────────
 
     fn handle(&mut self, msg: ActorMsg) {
         match msg {
@@ -445,7 +443,7 @@ impl Actor {
             }
             Command::Stop { pause_device } => self.handle_stop(pause_device),
             Command::SetVolume(volume) => {
-                let gain = volume.clamp(0.0, 1.0).powi(3);
+                let gain = volume_gain(volume);
                 self.volume
                     .store(super::rt::volume_bits(gain), Ordering::Relaxed);
             }
@@ -651,7 +649,6 @@ impl Actor {
                         token,
                         message: error,
                     });
-                    // The pending load is gone; clear it from status.
                     self.publish();
                 } else if let Some(current) = self.current.take_if(|c| c.token == token) {
                     // A LIVE session's worker can fail too: a post-EOF seek
@@ -667,8 +664,15 @@ impl Actor {
                 } else if let Some(fading) = self.fading.take_if(|f| f.token == token) {
                     // The outgoing side of a crossfade failing just ends its
                     // fade-out early; the incoming session is unaffected.
+                    let from_token = fading.token;
                     self.retire_session(fading);
                     self.publish();
+                    if let Some(current) = self.current.as_ref() {
+                        self.emit(Event::TrackSwitched {
+                            token: current.token,
+                            from_token,
+                        });
+                    }
                 } else if self.queued.as_ref().is_some_and(|q| q.token == token) {
                     self.drop_queued();
                     self.emit(Event::Error {
@@ -1144,14 +1148,30 @@ impl Actor {
     }
 
     fn handle_speed(&mut self, speed: f32) {
+        if !speed.is_finite() {
+            return;
+        }
         let permille = (speed.clamp(0.5, 2.0) * 1_000.).round() as u32;
         if self.speed.load(Ordering::Relaxed) == permille {
             return;
         }
-        let here = self.status.load().position();
+        let active = self.fading.as_ref().or(self.current.as_ref());
+        if active.is_some_and(|s| !s.seekable) {
+            self.speed.store(permille, Ordering::Relaxed);
+            self.publish();
+            return;
+        }
+        let status = self.status.load();
+        let here = if self.fading.is_some() {
+            status
+                .fading_position()
+                .unwrap_or_else(|| status.position())
+        } else {
+            status.position()
+        };
         self.speed.store(permille, Ordering::Relaxed);
-        if self.current.is_some() {
-            self.handle_seek(here, None, EndGuard::Keep);
+        if active.is_some() {
+            self.handle_seek(here, None, EndGuard::Off);
         }
         self.publish();
     }
@@ -1207,7 +1227,7 @@ impl Actor {
         current.cancelled_plan = None;
 
         // Keep a guard gap before the end so a seek can't land past the last
-        // packet (matches the old engine's END_GUARD). A recovery resumes where
+        // packet. A recovery resumes where
         // playback is, so clamping would replay what was already heard.
         let target = match guard {
             EndGuard::Off => target,
@@ -1307,7 +1327,11 @@ impl Actor {
         let source_rate =
             self.desired_output_rate(self.current.as_ref().and_then(|c| c.source_sample_rate));
 
-        self.stop_fading();
+        let retired_fading = self.fading.take().map(|fading| {
+            let from_token = fading.token;
+            self.retire_session(fading);
+            from_token
+        });
         // The rebuilt callback starts without the queued ring; the outgoing
         // session then ends normally and the controller loads the next track.
         self.drop_queued();
@@ -1362,9 +1386,13 @@ impl Actor {
             }
         }
         self.publish();
+        if let (Some(from_token), Some(current)) = (retired_fading, self.current.as_ref()) {
+            self.emit(Event::TrackSwitched {
+                token: current.token,
+                from_token,
+            });
+        }
     }
-
-    // ── periodic work ───────────────────────────────────────────────────
 
     fn tick(&mut self) {
         // Each step publishes if (and only if) it changed observable state, so
@@ -1595,13 +1623,10 @@ impl Actor {
                 self.emit(Event::Position { token, position });
             }
         }
-        // MPRIS reads position on demand from this stored value; the old
-        // engine ran a dedicated 250ms thread for it.
+        // MPRIS reads position on demand from this stored value.
         #[cfg(target_os = "linux")]
         systemint::update_position(position.as_secs_f64());
     }
-
-    // ── plumbing ────────────────────────────────────────────────────────
 
     fn phase(&self) -> Phase {
         match &self.current {
@@ -1676,7 +1701,6 @@ impl Actor {
         }
         let is_position = matches!(event, Event::Position { .. });
         let mut delivered = false;
-        // Fan out to every subscriber, pruning any whose receiver has dropped.
         self.events.retain(|tx| match tx.send(event.clone()) {
             Ok(()) => {
                 delivered = true;
@@ -1800,4 +1824,43 @@ fn mix_lead_samples(config: SinkConfig) -> u64 {
 /// The worker hit EOF and the callback has played all it wrote.
 fn drained(session: &Session) -> bool {
     session.eof && session.played.load(Ordering::Relaxed) >= session.written.load(Ordering::Relaxed)
+}
+
+/// Maps a slider position in `0.0..=1.0` to linear amplitude using a
+/// normalized logarithmic (dB) taper across a 30 dB range so low levels
+/// (5%..20%) stay audible instead of dropping to near-silence like a cubic curve.
+fn volume_gain(volume: f32) -> f32 {
+    let v = volume.clamp(0.0, 1.0);
+    if v <= 0.0 {
+        return 0.0;
+    }
+    const RANGE_DB: f32 = 30.0;
+    let base = 10.0_f32.powf(RANGE_DB / 20.0);
+    (base.powf(v) - 1.0) / (base - 1.0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::volume_gain;
+
+    #[test]
+    fn volume_gain_is_logarithmic_and_audible_at_low_levels() {
+        assert_eq!(volume_gain(0.0), 0.0);
+        assert_eq!(volume_gain(-0.5), 0.0);
+        assert!((volume_gain(1.0) - 1.0).abs() < 1e-6);
+        assert!((volume_gain(1.5) - 1.0).abs() < 1e-6);
+
+        // Strictly increasing across the range.
+        let low = volume_gain(0.1);
+        let twenty = volume_gain(0.2);
+        let mid = volume_gain(0.5);
+        assert!(low > 0.01, "10% should remain audible, got {low}");
+        assert!(
+            twenty > 0.03,
+            "20% should remain clearly audible, got {twenty}"
+        );
+        assert!(low < twenty && twenty < mid && mid < 1.0);
+        // Logarithmic: 50% sits well below linear 0.5 for smooth perceptual steps.
+        assert!(mid < 0.25, "50% should attenuate perceptually, got {mid}");
+    }
 }

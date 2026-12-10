@@ -32,6 +32,7 @@ pub struct LocalApi {
         HashMap<&'static str, Arc<dyn crate::external::ExternalDeviceController>>,
     pub(super) video: Option<Arc<crate::video::VideoService>>,
     pub(super) plugins: Arc<crate::plugins::PluginService>,
+    pub(super) themes: Arc<crate::themes::ThemeService>,
 }
 
 impl LocalApi {
@@ -87,6 +88,7 @@ impl LocalApi {
             external_controllers: HashMap::new(),
             video: None,
             plugins: Arc::new(crate::plugins::PluginService::default()),
+            themes: Arc::new(crate::themes::ThemeService::default()),
         }
     }
 
@@ -493,7 +495,7 @@ impl api::PlayerApi for LocalApi {
     async fn queue_snapshot(&self) -> Result<api::QueueSnapshot, ApiError> {
         let mirror = self.session.queue_mirror().await;
         Ok(api::QueueSnapshot {
-            rev: self.session.state().queue.rev,
+            rev: mirror.rev,
             items: mirror
                 .tracks
                 .iter()
@@ -706,6 +708,20 @@ impl api::LibraryApi for LocalApi {
     ) -> Result<api::ArtistPage, ApiError> {
         self.acted();
         self.library()?.artists(query, page).await
+    }
+
+    async fn album_letters(
+        &self,
+        query: api::AlbumQuery,
+    ) -> Result<Vec<api::LetterOffset>, ApiError> {
+        self.library()?.album_letters(query).await
+    }
+
+    async fn artist_letters(
+        &self,
+        query: api::ArtistQuery,
+    ) -> Result<Vec<api::LetterOffset>, ApiError> {
+        self.library()?.artist_letters(query).await
     }
 
     async fn catalog(&self, continuation: Option<String>) -> Result<api::CatalogPage, ApiError> {
@@ -1092,6 +1108,17 @@ impl api::PluginApi for LocalApi {
             .render_panel(&plugin, &id, target)
             .await
     }
+
+    async fn community_themes(&self) -> Result<api::ThemeCatalog, ApiError> {
+        Ok(self.themes.catalog().await)
+    }
+
+    async fn submit_community_theme(
+        &self,
+        submission: api::ThemeSubmission,
+    ) -> Result<api::CommunityTheme, ApiError> {
+        self.themes.submit(submission).await
+    }
 }
 
 impl LocalApi {
@@ -1298,6 +1325,14 @@ impl api::SourceApi for LocalApi {
 
     async fn upload_track(&self, upload: api::TrackUpload) -> Result<(), ApiError> {
         self.sources()?.upload_track(upload).await
+    }
+
+    async fn upload_album(&self, upload: api::AlbumUpload) -> Result<(), ApiError> {
+        self.sources()?.upload_album(upload).await
+    }
+
+    async fn upload_targets(&self, id: String) -> Result<api::UploadTargets, ApiError> {
+        self.sources()?.upload_targets(&id).await
     }
 
     async fn sources(&self) -> Result<Vec<api::SourceInfo>, ApiError> {

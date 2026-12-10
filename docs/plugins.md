@@ -3,7 +3,7 @@
 A plugin adds a source to Kopuz, or an [integration](#integrations): something
 that is not a library, such as a device or a service that follows what plays.
 It is a WebAssembly component built against
-the WIT package in [`daemon/plugin-host/wit/`](../daemon/plugin-host/wit), plus a `kopuz-plugin.toml` manifest that
+the WIT package in [`daemon/plugins/sdk/wit/`](../daemon/plugins/sdk/wit), plus a `kopuz-plugin.toml` manifest that
 says what it is, which services it serves, what each of them supports and
 which hosts it may reach. The daemon runs it in a sandbox: no files (except
 the read-only folders a plugin [may ask for](#reading-folders)), no
@@ -149,7 +149,9 @@ API 0.2 adds `set-rating`, `start-mix` (seeded by `album`, `artist` or `tracks`
 in `radio`), `sonic-path`, `fetch-artist-info` and `fetch-radio-stations`; each
 is unsupported unless the plugin implements it. Tracks carry
 `play-count`, `last-played` and `rating`, and a radio or mix page
-says its `basis` (`sonic` or `metadata`). The manifest's `api` is `"0.2"`;
+says its `basis` (`sonic` or `metadata`). `upload-track` takes the album the
+file should join, `upload-album` sends several files as one new album, and
+`upload-targets` says which of the two a source offers. The manifest's `api` is `"0.2"`;
 a plugin built against 0.1 is refused and needs a rebuild. 0.2 was widened
 while only in nightlies, so a plugin built against an earlier 0.2 nightly also
 needs a rebuild: its manifest still passes, but it fails to load.
@@ -171,8 +173,10 @@ Three imports serve a service that does more than answer HTTP requests.
   username and password, opens its authorize URL (on one of its `network`
   hosts, over HTTPS) and waits for the browser to come back to
   `http://127.0.0.1:<port><path>`. The call answers with the path and query of
-  that redirect. Outside `login` it is refused, so nothing else a plugin does
-  can open a page.
+  that redirect. An integration may call it from `validate`, when the person
+  saves its fields, or from `run_action`, when they choose one of its actions,
+  and keep the session in its [store](#keeping-a-store). Anywhere else it is
+  refused, so only something the person started can open a page.
 - **`decryption`** (`kopuz_plugin_sdk::report_stream_key`) tells the host
   that the stream `resolve_stream` returns is AES-128-CTR encrypted, with its
   key, its counter block and how many leading bytes are not audio. The host

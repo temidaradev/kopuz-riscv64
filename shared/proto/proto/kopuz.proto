@@ -51,6 +51,8 @@ service Kopuz {
   rpc GetSimilarArtists(SimilarArtistsRequest) returns (SimilarArtists);
   rpc GetArtistInfo(ArtistRequest) returns (ArtistInfoResponse);
   rpc GetArtistSampleTracks(Page) returns (TrackPage);
+  rpc GetAlbumLetters(AlbumQuery) returns (LetterIndex);
+  rpc GetArtistLetters(ArtistQuery) returns (LetterIndex);
   rpc GetGenres(GetGenresRequest) returns (GenreList);
   rpc GetTopGenre(GetTopGenreRequest) returns (TopGenreResponse);
   rpc GetGenreTracks(GenreTracksRequest) returns (TrackPage);
@@ -112,6 +114,8 @@ service Kopuz {
   rpc UploadArtwork(ArtworkUpload) returns (Unit);
   rpc GetStorageQuota(SourceId) returns (StorageQuota);
   rpc UploadTrack(stream TrackUploadChunk) returns (Unit);
+  rpc UploadAlbum(stream AlbumUploadChunk) returns (Unit);
+  rpc GetUploadTargets(SourceId) returns (UploadTargets);
   rpc RemoveArtwork(ArtworkTarget) returns (Unit);
   rpc StartJob(StartJobRequest) returns (JobRef);
   rpc CancelJob(JobId) returns (CancelJobResponse);
@@ -142,6 +146,8 @@ service Kopuz {
   rpc RunPluginAction(RunPluginActionRequest) returns (PluginActionAnswer);
   rpc GetPluginPanels(GetPluginPanelsRequest) returns (PluginPanelList);
   rpc RenderPluginPanel(RenderPluginPanelRequest) returns (PanelBlockList);
+  rpc GetCommunityThemes(GetCommunityThemesRequest) returns (ThemeCatalog);
+  rpc SubmitCommunityTheme(ThemeSubmission) returns (CommunityTheme);
 
   rpc GetSources(GetSourcesRequest) returns (SourceList);
   rpc GetServices(GetServicesRequest) returns (ServiceList);
@@ -640,12 +646,15 @@ message QueueEditRequest {
     ClearUpcoming clear_upcoming = 6;
     ReplaceUpcoming replace_upcoming = 7;
     ShuffleUpcoming shuffle_upcoming = 8;
+    // The queue the last replace threw away, held by the daemon.
+    UndoReplace undo_replace = 9;
   }
   message ClearUpcoming {}
   message ReplaceUpcoming {
     repeated string keys = 1;
   }
   message ShuffleUpcoming {}
+  message UndoReplace {}
   message Jump {
     uint32 index = 1;
   }
@@ -765,6 +774,16 @@ message ArtistQuery {
 message ArtistsRequest {
   ArtistQuery query = 1;
   Page page = 2;
+}
+
+// The first index of one jump letter; letter is one character, "#" for anything not A-Z.
+message LetterOffset {
+  string letter = 1;
+  uint32 offset = 2;
+}
+
+message LetterIndex {
+  repeated LetterOffset letters = 1;
 }
 
 message SortCriterion {
@@ -1118,6 +1137,8 @@ message PageEntry {
   string id = 1;
   Text label = 2;
   Icon icon = 3;
+  // Discover's landing previews this page as a row.
+  bool landing = 4;
 }
 
 // What making a source usable takes.
@@ -1139,6 +1160,8 @@ message ServiceInfo {
   repeated FieldSpec fields = 6;
   // One plain line on what it plays from, for a picker.
   Text summary = 7;
+  // Tagged as sponsored where sources are picked.
+  bool sponsored = 8;
 }
 
 // Which service a configured source speaks: what to call it, how to draw it.
@@ -2510,6 +2533,28 @@ message PluginCatalog {
   optional string marketplace_error = 2;
 }
 
+message GetCommunityThemesRequest {}
+
+message CommunityTheme {
+  string id = 1;
+  string name = 2;
+  string author = 3;
+  string description = 4;
+  map<string, string> vars = 5;
+}
+
+message ThemeCatalog {
+  repeated CommunityTheme themes = 1;
+  optional string marketplace_error = 2;
+}
+
+message ThemeSubmission {
+  string name = 1;
+  string author = 2;
+  string description = 3;
+  map<string, string> vars = 4;
+}
+
 
 
 // ---------------- config ----------------
@@ -3004,6 +3049,30 @@ message TrackUploadChunk {
   string filename = 2;
   uint64 total_bytes = 3;
   bytes content = 4;
+  optional string album = 5;
+}
+
+message UploadAlbum {
+  string id = 1;
+  string title = 2;
+  optional string artist = 3;
+}
+
+message UploadTargets {
+  repeated UploadAlbum albums = 1;
+  bool new_albums = 2;
+}
+
+// The first message names the album and the size of all its files. Each file
+// then opens with a message holding its name and size, and its content
+// follows in bounded chunks.
+message AlbumUploadChunk {
+  string source_id = 1;
+  string title = 2;
+  optional string artist = 3;
+  string filename = 4;
+  uint64 total_bytes = 5;
+  bytes content = 6;
 }
 
 message RipAudioRequest {

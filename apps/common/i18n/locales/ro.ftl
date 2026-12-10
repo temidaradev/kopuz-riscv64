@@ -213,6 +213,7 @@ playlist_name_input = Nume Listă de Redare
 browser_sign_in_needs_host = Autentificarea prin browser are nevoie de acces la gazdă. Rulează comanda de mai jos și repornește kopuz.
 browser_playback_needs_host = Redarea rulează într-un browser de pe gazdă, pe care acest Flatpak nu îl poate accesa încă. Rulează comanda de mai jos și repornește kopuz.
 experimental = experimental
+sponsored = sponsored
 copy = Copy
 media_server = Server Media
 saved_servers = Servere Salvate
@@ -912,6 +913,7 @@ job_scheduled = Scheduled
 job_done = Finished
 job_stopped = Stopped
 removed_from_queue = Removed "{ $title }" from the queue
+queue_replaced = Coadă înlocuită
 unfavorited_count = Removed { $count } from Favorites
 track_removed_from_playlist = Removed from the playlist
 interface_notifications = Notifications
@@ -1100,6 +1102,19 @@ music_uploaded =
        *[other] Uploaded { $count } files.
     }
 music_upload_too_large = Audio files must be no larger than 500 MiB.
+upload_tags_hint = Title, artist, genre and cover come from each file's tags. A file can be up to 500 MiB.
+upload_drop_hint = Drop audio files here
+upload_choose_files = Choose files
+upload_album_from_tags = From each file's tags
+upload_album_new = New album…
+upload_album_artist_hint = From the first file's tags
+upload_album_too_large = An album can be no larger than 500 MiB in one upload.
+upload_done = Uploaded
+upload_start =
+    { $count ->
+        [one] Upload { $count } file
+       *[other] Upload { $count } files
+    }
 cloud_storage_loading = Loading storage usage…
 
 smb_url_placeholder = smb://nas/Music
@@ -1291,8 +1306,8 @@ removable_listen_help = Switch to this disc and start listening? It stays availa
 removable_later = Not now
 removable_listen = Listen
 removable_temporary = Temporary — until ejected
-discord_presence_upload_cover = Upload local covers for Discord
-discord_presence_upload_cover_help = When a local song has no cover MusicBrainz or iTunes can find, its embedded art is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
+discord_presence_upload_cover = Upload covers Discord can't reach
+discord_presence_upload_cover_help = When a song has no cover MusicBrainz or iTunes can find, its own art (embedded in a local file, or from your Subsonic server) is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
 discord_presence_listen_button = Show a "Listen on Kopuz" button
 discord_presence_listen_button_help = For songs from a source anyone can play, such as YouTube Music, your Discord card gets a button that starts the song where you are in it, followed by what you have queued. Friends without Kopuz land on its download page.
 listen_link_playing = Playing the shared song
@@ -1329,6 +1344,7 @@ interface_notifications_track_in_app = În aplicație
 interface_notifications_track_desktop = Notificare pe desktop
 player_on_other_display = Player pe celălalt ecran
 import_playlist_link = Importă link de playlist Spotify
+listening_day = 24 de ore
 listening_week = 7 zile
 listening_month = 30 de zile
 listening_year = An
@@ -1427,3 +1443,155 @@ hub_key_code_hint = Keep this code somewhere safe. Anyone with it can read your 
 hub_key_copy = Copy
 hub_key_copied = Recovery code copied
 hub_key_needed = Needs encryption key
+
+# Comenzi pentru listă și bara laterală
+tracks_removed_from_playlist =
+    { $count ->
+        [one] A fost scoasă { $count } piesă din lista de redare
+       *[other] Au fost scoase { $count } piese din lista de redare
+    }
+playlist_track_move_up = Mută piesa mai sus în lista de redare
+playlist_track_move_down = Mută piesa mai jos în lista de redare
+panel_move_up = Mută mai sus în bara laterală
+panel_move_down = Mută mai jos în bara laterală
+panel_reset_order = Resetează ordinea din bara laterală
+panel_order_reset = Ordinea din bara laterală a fost resetată
+switch_to_source = Comută la { $source }
+delete_from_disk = Șterge de pe disc
+remove_from_library = Elimină din bibliotecă
+delete_tracks_disk_body =
+    { $count ->
+        [one] „{ $name }” va fi ștearsă de pe disc. Acțiunea nu poate fi anulată.
+        [few] { $count } piese vor fi șterse de pe disc. Acțiunea nu poate fi anulată.
+       *[other] { $count } de piese vor fi șterse de pe disc. Acțiunea nu poate fi anulată.
+    }
+delete_tracks_library_body =
+    { $count ->
+        [one] „{ $name }” va fi eliminată din biblioteca ta.
+        [few] { $count } piese vor fi eliminate din biblioteca ta.
+       *[other] { $count } de piese vor fi eliminate din biblioteca ta.
+    }
+album_delete_disk_body = „{ $name }” și piesele sale vor fi șterse de pe disc. Acțiunea nu poate fi anulată.
+album_delete_cache_body = „{ $name }” va fi eliminat din cache.
+playlist_delete_local_body = „{ $name }” va fi ștearsă. Piesele ei rămân în bibliotecă.
+folder_delete_body = Dosarul „{ $name }” va fi șters. Listele de redare din el sunt păstrate.
+shortcuts_reassign = Folosește-l aici
+
+# Componente comune
+unmute = Repornește sunetul
+step_down = Scade
+step_up = Crește
+seek_position = Poziția de redare
+form_discard_title = Renunți la modificări?
+form_discard_body = Modificările nesalvate vor fi pierdute.
+color_invalid = Introdu o culoare sub forma #rrggbb.
+remove_cover_body = Imaginea actuală va fi eliminată.
+radio_live = Live
+radio_connecting = Se conectează…
+radio_no_streams = Această stație nu are fluxuri
+radio_pin = Adaugă la selectate
+radio_unpin = Elimină din selectate
+radio_more_streams = Arată toate cele { $count } fluxuri
+radio_fewer_streams = Arată mai puține fluxuri
+column_move_left = Mută { $column } la stânga
+column_move_right = Mută { $column } la dreapta
+
+# Pagini: acasă, bibliotecă, liste de redare, radio
+reset_home_confirm = Pune fiecare secțiune de pe Acasă la locul ei și arată din nou cele ascunse?
+hero_shorter = Fă albumul evidențiat mai scurt
+hero_taller = Fă albumul evidențiat mai înalt
+for_you_failed = Nu s-a putut încărca mixul tău
+source_signed_out_discover = Autentifică-te la { $source } ca să explorezi Descoperă.
+server_playlist_detail = Listă de redare de pe server · { $detail }
+cd_rip_hide = Ascunde
+cd_rip_runs_on = Extragerea continuă în fundal.
+no_artists_found = Nu există încă artiști în biblioteca ta
+playlist_tracks_unavailable = Aceste piese nu sunt încă în biblioteca ta
+playlist_tracks_unavailable_detail = Apar după ce biblioteca se sincronizează.
+playlist_folder_empty = Acest dosar este gol
+playlist_folder_empty_detail = Mută o listă de redare aici din meniul ei.
+radio_no_stations = Nicio stație disponibilă momentan
+radio_showing_top = Top { $count }
+radio_selected_hidden =
+    { $count ->
+        [one] { $count } stație selectată ascunsă de căutare
+        [few] { $count } stații selectate ascunse de căutare
+       *[other] { $count } de stații selectate ascunse de căutare
+    }
+
+# Pagini: setări, configurare inițială, versuri, metadate
+settings_locked_count =
+    { $count ->
+        [one] { $count } setare este fixată din afara aplicației și nu poate fi schimbată aici.
+       *[other] { $count } setări sunt fixate din afara aplicației și nu pot fi schimbate aici.
+    }
+theme_delete_body = „{ $name }” va fi ștearsă definitiv.
+theme_delete_in_use_body = „{ $name }” va fi ștearsă definitiv, iar Kopuz revine la tema implicită.
+theme_name_required = Dă un nume temei înainte s-o salvezi.
+theme_contrast_low = Textul se citește greu pe acest fundal (contrast { $ratio }:1, ținta este 4,5:1).
+custom_font_overridden = Nu este folosită: fontul interfeței { $font }, de sub Interfață, îi ia locul.
+reduce_animations_overrides_motion = Cât timp este activată, setarea Mișcare din Interfață nu are efect.
+interface_motion_overridden = Reducerea animațiilor este activată la Aspect, deci mișcarea rămâne oprită.
+interface_font_overrides_file = Această familie este folosită în locul fișierului de font personalizat ales la Aspect.
+eq_applies_when_on = Activează egalizatorul ca să auzi aceste modificări.
+logs_open_failed = Nu s-a putut deschide dosarul cu jurnale: { $error }
+logs_export_failed = Nu s-au putut exporta jurnalele: { $error }
+logs_exported = Jurnalele au fost exportate.
+plugin_remove_body = { $name } este eliminat din Kopuz. Sursele și integrările pe care le-a adăugat nu mai funcționează.
+source_delete_body = „{ $name }” și autentificarea lui sunt eliminate, iar piesele lui ies din biblioteca ta.
+folder_removed = { $folder } a fost eliminat din această sursă.
+radio_registry_removed = { $url } a fost eliminat.
+radio_registry_enabled = { $url } este activat.
+radio_registry_url = URL registru
+username_required = Introdu numele de utilizator.
+password_required = Introdu parola.
+music_upload_read_failed = Fișierul nu a putut fi citit: { $error }
+lyrics_load_failed = Versurile nu au putut fi încărcate
+lyrics_idle = Versurile apar aici când redai o piesă.
+onboarding_connect_slow = Durează mai mult decât de obicei. Verifică adresa sau încearcă din nou.
+onboarding_skip_hint = Poți rula din nou configurarea din Setări, General.
+onboarding_source_removed = { $name } a fost eliminat.
+onboarding_ready_no_source = Poți adăuga muzică oricând din Setări, Bibliotecă.
+onboarding_ready_title = Configurare finalizată
+palette_search_failed = Nu s-a putut căuta
+downloads_status = Descărcări: { $pending } în așteptare, { $failed } eșuate
+metadata_batch_progress = Se salvează { $done } din { $total }…
+metadata_batch_saved =
+    { $count ->
+        [one] A fost actualizată { $count } piesă.
+       *[other] Au fost actualizate { $count } piese.
+    }
+cover_read_failed = Imaginea nu a putut fi citită: { $error }
+more_options = Mai multe opțiuni
+folder_name_required = Numele folderului este obligatoriu
+playlist_link_required = Lipește un link de playlist
+prompt_answer_required = Introdu un răspuns
+onboarding_connect_slow_no_address = Durează mai mult decât de obicei. Încearcă din nou în câteva clipe.
+listening_show_stats = Afișează statisticile de ascultare
+listening_hide_stats = Ascunde statisticile de ascultare
+
+marketplace = Magazin
+marketplace_themes = Teme
+marketplace_themes_description = Răsfoiește și instalează teme distribuite de comunitate.
+marketplace_themes_empty = Nu există încă teme ale comunității. Distribuie tema ta din Aspect în Setări.
+marketplace_themes_unreachable = Nu s-a putut accesa magazinul de teme: { $error }
+marketplace_theme_apply = Aplică
+marketplace_theme_active = Activă
+marketplace_theme_open_editor = Deschide editorul de teme
+theme_share_marketplace = Distribuie în Magazin
+theme_share_author = Autor
+theme_share_author_placeholder = Numele sau pseudonimul tău
+theme_share_author_required = Introdu un nume de autor înainte de publicare.
+theme_share_description = Descriere
+theme_share_description_placeholder = Scurtă descriere (opțional)
+theme_share_publish = Publică
+theme_share_published = Tema a fost publicată în Magazin.
+theme_quick_start = Pornire rapidă
+theme_from_preset = Pornește dintr-un preset
+theme_seed_color = Culoare de bază
+theme_generate = Generează
+theme_from_image = Din imagine
+theme_from_cover = Din piesa curentă
+theme_image_failed = Nu s-au putut extrage culorile din acea imagine.
+theme_live_preview = Previzualizare live
+theme_reset = Resetează

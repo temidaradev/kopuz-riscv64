@@ -208,6 +208,7 @@ playlist_name_input = שם רשימת השמעה
 browser_sign_in_needs_host = התחברות דרך הדפדפן דורשת גישה למערכת המארחת. הריצו את הפקודה שלמטה והפעילו מחדש את kopuz.
 browser_playback_needs_host = ההשמעה פועלת בדפדפן במערכת המארחת, שה-Flatpak הזה עדיין לא יכול לגשת אליה. הריצו את הפקודה שלמטה והפעילו מחדש את kopuz.
 experimental = experimental
+sponsored = sponsored
 copy = Copy
 media_server = שרת מדיה
 saved_servers = שרתים שמורים
@@ -902,6 +903,7 @@ job_scheduled = Scheduled
 job_done = Finished
 job_stopped = Stopped
 removed_from_queue = Removed "{ $title }" from the queue
+queue_replaced = התור הוחלף
 unfavorited_count = Removed { $count } from Favorites
 track_removed_from_playlist = Removed from the playlist
 interface_notifications = Notifications
@@ -1090,6 +1092,19 @@ music_uploaded =
        *[other] Uploaded { $count } files.
     }
 music_upload_too_large = Audio files must be no larger than 500 MiB.
+upload_tags_hint = Title, artist, genre and cover come from each file's tags. A file can be up to 500 MiB.
+upload_drop_hint = Drop audio files here
+upload_choose_files = Choose files
+upload_album_from_tags = From each file's tags
+upload_album_new = New album…
+upload_album_artist_hint = From the first file's tags
+upload_album_too_large = An album can be no larger than 500 MiB in one upload.
+upload_done = Uploaded
+upload_start =
+    { $count ->
+        [one] Upload { $count } file
+       *[other] Upload { $count } files
+    }
 cloud_storage_loading = Loading storage usage…
 
 smb_url_placeholder = smb://nas/Music
@@ -1281,8 +1296,8 @@ removable_listen_help = Switch to this disc and start listening? It stays availa
 removable_later = Not now
 removable_listen = Listen
 removable_temporary = Temporary — until ejected
-discord_presence_upload_cover = Upload local covers for Discord
-discord_presence_upload_cover_help = When a local song has no cover MusicBrainz or iTunes can find, its embedded art is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
+discord_presence_upload_cover = Upload covers Discord can't reach
+discord_presence_upload_cover_help = When a song has no cover MusicBrainz or iTunes can find, its own art (embedded in a local file, or from your Subsonic server) is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
 discord_presence_listen_button = Show a "Listen on Kopuz" button
 discord_presence_listen_button_help = For songs from a source anyone can play, such as YouTube Music, your Discord card gets a button that starts the song where you are in it, followed by what you have queued. Friends without Kopuz land on its download page.
 listen_link_playing = Playing the shared song
@@ -1319,6 +1334,7 @@ interface_notifications_track_in_app = בתוך האפליקציה
 interface_notifications_track_desktop = התראת שולחן עבודה
 player_on_other_display = הנגן במסך השני
 import_playlist_link = ייבוא קישור לרשימת השמעה של Spotify
+listening_day = 24 שעות
 listening_week = 7 ימים
 listening_month = 30 ימים
 listening_year = שנה
@@ -1417,3 +1433,155 @@ hub_key_code_hint = Keep this code somewhere safe. Anyone with it can read your 
 hub_key_copy = Copy
 hub_key_copied = Recovery code copied
 hub_key_needed = Needs encryption key
+
+# פקודות רשימות השמעה וסרגל הצד
+tracks_removed_from_playlist =
+    { $count ->
+        [one] הוסר { $count } שיר מרשימת ההשמעה
+       *[other] הוסרו { $count } שירים מרשימת ההשמעה
+    }
+playlist_track_move_up = הזזת השיר למעלה ברשימת ההשמעה
+playlist_track_move_down = הזזת השיר למטה ברשימת ההשמעה
+panel_move_up = הזזה למעלה בסרגל הצד
+panel_move_down = הזזה למטה בסרגל הצד
+panel_reset_order = איפוס סדר סרגל הצד
+panel_order_reset = סדר סרגל הצד אופס
+switch_to_source = מעבר ל-{ $source }
+delete_from_disk = מחיקה מהדיסק
+remove_from_library = הסרה מהספרייה
+delete_tracks_disk_body =
+    { $count ->
+        [one] “{ $name }” יימחק מהדיסק. לא ניתן לבטל פעולה זו.
+        [two] שני שירים יימחקו מהדיסק. לא ניתן לבטל פעולה זו.
+       *[other] { $count } שירים יימחקו מהדיסק. לא ניתן לבטל פעולה זו.
+    }
+delete_tracks_library_body =
+    { $count ->
+        [one] “{ $name }” יוסר מהספרייה שלכם.
+        [two] שני שירים יוסרו מהספרייה שלכם.
+       *[other] { $count } שירים יוסרו מהספרייה שלכם.
+    }
+album_delete_disk_body = “{ $name }” וכל שיריו יימחקו מהדיסק. לא ניתן לבטל פעולה זו.
+album_delete_cache_body = “{ $name }” יוסר מהמטמון.
+playlist_delete_local_body = “{ $name }” יימחק. השירים שבו יישארו בספרייה שלכם.
+folder_delete_body = התיקייה “{ $name }” תימחק. רשימות ההשמעה שבה יישמרו.
+shortcuts_reassign = השתמשו בזה כאן במקום
+
+# רכיבים משותפים
+unmute = ביטול השתקה
+step_down = הקטנה
+step_up = הגדלה
+seek_position = מיקום הניגון
+form_discard_title = לבטל את השינויים?
+form_discard_body = השינויים שלא נשמרו יאבדו.
+color_invalid = הזינו צבע בפורמט #rrggbb.
+remove_cover_body = התמונה הנוכחית תוסר.
+radio_live = שידור חי
+radio_connecting = מתחבר…
+radio_no_streams = לתחנה הזו אין זרמים
+radio_pin = הוספה למסומנות
+radio_unpin = הסרה מהמסומנות
+radio_more_streams = הצגת כל ה-{ $count } הזרמים
+radio_fewer_streams = הצגת פחות זרמים
+column_move_left = הזזת { $column } שמאלה
+column_move_right = הזזת { $column } ימינה
+
+# דפים: בית, ספרייה, רשימות השמעה, רדיו
+reset_home_confirm = להחזיר כל קטע בדף הבית למקומו ולהציג שוב את הקטעים המוסתרים?
+hero_shorter = קיצור האלבום המוצג
+hero_taller = הגבהת האלבום המוצג
+for_you_failed = לא ניתן לטעון את המיקס שלכם
+source_signed_out_discover = התחברו ל-{ $source } כדי לגלוש ב"גילוי".
+server_playlist_detail = רשימת השמעה בשרת · { $detail }
+cd_rip_hide = הסתרה
+cd_rip_runs_on = ההעתקה ממשיכה ברקע.
+no_artists_found = אין עדיין אמנים בספרייה שלכם
+playlist_tracks_unavailable = השירים האלה עדיין לא נמצאים בספרייה שלכם
+playlist_tracks_unavailable_detail = הם יופיעו לאחר שהספרייה תסתנכרן.
+playlist_folder_empty = התיקייה הזו ריקה
+playlist_folder_empty_detail = העבירו אליה רשימת השמעה מהתפריט שלה.
+radio_no_stations = אין תחנות זמינות כרגע
+radio_showing_top = מובילות { $count }
+radio_selected_hidden =
+    { $count ->
+        [one] תחנה נבחרת אחת מוסתרת בגלל החיפוש שלכם
+        [two] שתי תחנות נבחרות מוסתרות בגלל החיפוש שלכם
+       *[other] { $count } תחנות נבחרות מוסתרות בגלל החיפוש שלכם
+    }
+
+# דפים: הגדרות, התחלה, מילים, מטא-נתונים
+settings_locked_count =
+    { $count ->
+        [one] { $count } הגדרה נעולה מחוץ לאפליקציה ואי אפשר לשנות אותה כאן.
+       *[other] { $count } הגדרות נעולות מחוץ לאפליקציה ואי אפשר לשנות אותן כאן.
+    }
+theme_delete_body = “{ $name }” יימחק לצמיתות.
+theme_delete_in_use_body = “{ $name }” יימחק לצמיתות, ו-Kopuz יחזור לערכת הנושא ברירת המחדל.
+theme_name_required = יש לתת שם לערכת הנושא לפני השמירה.
+theme_contrast_low = הטקסט קשה לקריאה על הרקע הזה (ניגודיות { $ratio }:1, היעד הוא 4.5:1).
+custom_font_overridden = לא בשימוש: גופן הממשק { $font } שתחת "ממשק" מחליף אותו.
+reduce_animations_overrides_motion = כל עוד האפשרות הזו פעילה, להגדרת התנועה שתחת "ממשק" אין השפעה.
+interface_motion_overridden = הפחתת אנימציות פעילה תחת "מראה", לכן התנועה נשארת כבויה.
+interface_font_overrides_file = משפחת הגופנים הזו בשימוש במקום קובץ הגופן המותאם שנבחר תחת "מראה".
+eq_applies_when_on = הפעילו את האקולייזר כדי לשמוע את השינויים האלה.
+logs_open_failed = לא ניתן לפתוח את תיקיית היומנים: { $error }
+logs_export_failed = לא ניתן לייצא את היומנים: { $error }
+logs_exported = היומנים יוצאו.
+plugin_remove_body = { $name } יוסר מ-Kopuz. המקורות וההשלמות שהוסיף יפסיקו לפעול.
+source_delete_body = “{ $name }” וההתחברות אליו יוסרו, והשירים שלו ייצאו מהספרייה שלכם.
+folder_removed = { $folder } הוסר ממקור זה.
+radio_registry_removed = { $url } הוסר.
+radio_registry_enabled = { $url } פעיל.
+radio_registry_url = כתובת הרישום
+username_required = הזינו שם משתמש.
+password_required = הזינו סיסמה.
+music_upload_read_failed = לא ניתן לקרוא את הקובץ: { $error }
+lyrics_load_failed = לא ניתן לטעון את המילים
+lyrics_idle = המילים יופיעו כאן כששיר מתנגן.
+onboarding_connect_slow = זה לוקח יותר זמן מהרגיל. בדקו את הכתובת או נסו שוב.
+onboarding_skip_hint = אפשר להפעיל שוב את ההגדרה מההגדרות, בקטע כללי.
+onboarding_source_removed = { $name } הוסר.
+onboarding_ready_no_source = אפשר להוסיף מוזיקה בכל זמן מההגדרות, בקטע ספרייה.
+onboarding_ready_title = ההגדרה הושלמה
+palette_search_failed = לא ניתן לחפש
+downloads_status = הורדות: { $pending } בתור, { $failed } נכשלו
+metadata_batch_progress = שומר { $done } מתוך { $total }…
+metadata_batch_saved =
+    { $count ->
+        [one] עודכן { $count } שיר.
+       *[other] עודכנו { $count } שירים.
+    }
+cover_read_failed = לא ניתן לקרוא את התמונה: { $error }
+more_options = אפשרויות נוספות
+folder_name_required = נדרש שם תיקייה
+playlist_link_required = הדביקו קישור לפלייליסט
+prompt_answer_required = יש להזין תשובה
+onboarding_connect_slow_no_address = זה לוקח יותר זמן מהרגיל. נסו שוב בעוד רגע.
+listening_show_stats = הצגת סטטיסטיקות האזנה
+listening_hide_stats = הסתרת סטטיסטיקות האזנה
+
+marketplace = חנות
+marketplace_themes = ערכות נושא
+marketplace_themes_description = עיין והתקן ערכות נושא ששותפו על ידי הקהילה.
+marketplace_themes_empty = אין עדיין ערכות נושא קהילתיות. שתף את שלך מתוך מראה בהגדרות.
+marketplace_themes_unreachable = לא ניתן להגיע לחנות ערכות הנושא: { $error }
+marketplace_theme_apply = החל
+marketplace_theme_active = פעיל
+marketplace_theme_open_editor = פתח עורך ערכות נושא
+theme_share_marketplace = שתף בחנות
+theme_share_author = יוצר
+theme_share_author_placeholder = השם או הכינוי שלך
+theme_share_author_required = הזן שם יוצר לפני הפרסום.
+theme_share_description = תיאור
+theme_share_description_placeholder = תיאור קצר (אופציונלי)
+theme_share_publish = פרסם
+theme_share_published = ערכת הנושא פורסמה בחנות.
+theme_quick_start = התחלה מהירה
+theme_from_preset = התחל מערכת נושא קיימת
+theme_seed_color = צבע בסיס
+theme_generate = צור
+theme_from_image = מתמונה
+theme_from_cover = מהרצועה המתנגנת
+theme_image_failed = לא ניתן היה לחלץ צבעים מהתמונה הזו.
+theme_live_preview = תצוגה מקדימה חיה
+theme_reset = איפוס

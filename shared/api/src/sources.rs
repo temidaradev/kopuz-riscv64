@@ -50,6 +50,8 @@ pub struct PageEntry {
     pub id: String,
     pub label: Text,
     pub icon: Icon,
+    /// Discover's landing previews this page as a row.
+    pub landing: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -151,6 +153,8 @@ pub struct ServiceInfo {
     /// A colour to tint its rows with.
     pub accent: String,
     pub experimental: bool,
+    /// Tagged as sponsored where sources are picked.
+    pub sponsored: bool,
     pub fields: Vec<FieldSpec>,
 }
 
@@ -277,7 +281,7 @@ pub enum ServerProbe {
 
 /// Write-only: a secret a client obtained out of band. No response ever
 /// contains these values.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Clone, Default, PartialEq, Eq)]
 pub struct CredentialProvision {
     pub server_id: String,
     pub secret: String,
@@ -285,12 +289,33 @@ pub struct CredentialProvision {
     pub browser: Option<String>,
 }
 
+impl std::fmt::Debug for CredentialProvision {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CredentialProvision")
+            .field("server_id", &self.server_id)
+            .field("secret", &"<redacted>")
+            .field("user_id", &self.user_id)
+            .field("browser", &self.browser)
+            .finish()
+    }
+}
+
 /// Write-only username/password sign-in, for servers that take one.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Clone, Default, PartialEq, Eq)]
 pub struct SourceLoginRequest {
     pub server_id: String,
     pub username: String,
     pub password: String,
+}
+
+impl std::fmt::Debug for SourceLoginRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SourceLoginRequest")
+            .field("server_id", &self.server_id)
+            .field("username", &self.username)
+            .field("password", &"<redacted>")
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -442,6 +467,39 @@ pub struct StorageQuota {
 
 pub struct TrackUpload {
     pub source_id: String,
+    pub filename: String,
+    pub content: Vec<u8>,
+    /// The id of an [`UploadAlbum`] to file the track into. `None` leaves
+    /// the album to what the file's own tags say.
+    pub album: Option<String>,
+}
+
+/// An album on the source that an upload can join.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UploadAlbum {
+    pub id: String,
+    pub title: String,
+    pub artist: Option<String>,
+}
+
+/// Where an upload to a source can go.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct UploadTargets {
+    pub albums: Vec<UploadAlbum>,
+    /// Whether the source takes an [`AlbumUpload`].
+    pub new_albums: bool,
+}
+
+/// Several files sent together as one new album. Their sizes add up to no
+/// more than [`MAX_MUSIC_UPLOAD_BYTES`].
+pub struct AlbumUpload {
+    pub source_id: String,
+    pub title: String,
+    pub artist: Option<String>,
+    pub files: Vec<UploadFile>,
+}
+
+pub struct UploadFile {
     pub filename: String,
     pub content: Vec<u8>,
 }

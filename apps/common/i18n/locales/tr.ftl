@@ -188,6 +188,7 @@ playlist_name_input = Çalma Listesi Adı
 browser_sign_in_needs_host = Tarayıcıyla oturum açmak için ana makineye erişim gerekiyor. Aşağıdaki komutu çalıştırın ve kopuz'u yeniden başlatın.
 browser_playback_needs_host = Oynatma, ana makinedeki bir tarayıcıda çalışır ve bu Flatpak henüz ona erişemiyor. Aşağıdaki komutu çalıştırın ve kopuz'u yeniden başlatın.
 experimental = experimental
+sponsored = sponsored
 copy = Copy
 media_server = Medya Sunucusu
 saved_servers = Kayıtlı Sunucular
@@ -862,6 +863,7 @@ job_scheduled = Scheduled
 job_done = Finished
 job_stopped = Stopped
 removed_from_queue = Removed "{ $title }" from the queue
+queue_replaced = Sıra değiştirildi
 unfavorited_count = Removed { $count } from Favorites
 track_removed_from_playlist = Removed from the playlist
 interface_notifications = Notifications
@@ -1049,6 +1051,19 @@ music_uploaded =
        *[other] { $count } dosya yüklendi.
     }
 music_upload_too_large = Audio files must be no larger than 500 MiB.
+upload_tags_hint = Title, artist, genre and cover come from each file's tags. A file can be up to 500 MiB.
+upload_drop_hint = Drop audio files here
+upload_choose_files = Choose files
+upload_album_from_tags = From each file's tags
+upload_album_new = New album…
+upload_album_artist_hint = From the first file's tags
+upload_album_too_large = An album can be no larger than 500 MiB in one upload.
+upload_done = Uploaded
+upload_start =
+    { $count ->
+        [one] Upload { $count } file
+       *[other] Upload { $count } files
+    }
 cloud_storage_loading = Loading storage usage…
 
 smb_url_placeholder = smb://nas/Music
@@ -1229,8 +1244,8 @@ removable_listen_help = Switch to this disc and start listening? It stays availa
 removable_later = Not now
 removable_listen = Listen
 removable_temporary = Temporary — until ejected
-discord_presence_upload_cover = Upload local covers for Discord
-discord_presence_upload_cover_help = When a local song has no cover MusicBrainz or iTunes can find, its embedded art is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
+discord_presence_upload_cover = Upload covers Discord can't reach
+discord_presence_upload_cover_help = When a song has no cover MusicBrainz or iTunes can find, its own art (embedded in a local file, or from your Subsonic server) is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
 discord_presence_listen_button = Show a "Listen on Kopuz" button
 discord_presence_listen_button_help = For songs from a source anyone can play, such as YouTube Music, your Discord card gets a button that starts the song where you are in it, followed by what you have queued. Friends without Kopuz land on its download page.
 listen_link_playing = Playing the shared song
@@ -1267,6 +1282,7 @@ interface_notifications_track_in_app = Uygulama içinde
 interface_notifications_track_desktop = Masaüstü bildirimi
 player_on_other_display = Oynatıcıyı diğer ekranda aç
 import_playlist_link = Spotify çalma listesi bağlantısını içe aktar
+listening_day = 24 saat
 listening_week = 7 gün
 listening_month = 30 gün
 listening_year = Yıl
@@ -1365,3 +1381,152 @@ hub_key_code_hint = Bu kodu güvenli bir yerde sakla. Kodu bilen herkes eşitlen
 hub_key_copy = Kopyala
 hub_key_copied = Kurtarma kodu kopyalandı
 hub_key_needed = Şifreleme anahtarı gerekli
+
+# Playlist & Sidebar commands
+tracks_removed_from_playlist =
+    { $count ->
+        [one] Çalma listesinden { $count } parça kaldırıldı
+       *[other] Çalma listesinden { $count } parça kaldırıldı
+    }
+playlist_track_move_up = Parçayı çalma listesinde yukarı taşı
+playlist_track_move_down = Parçayı çalma listesinde aşağı taşı
+panel_move_up = Kenar çubuğunda yukarı taşı
+panel_move_down = Kenar çubuğunda aşağı taşı
+panel_reset_order = Kenar çubuğu sırasını sıfırla
+panel_order_reset = Kenar çubuğu sırası sıfırlandı
+switch_to_source = { $source } kaynağına geç
+delete_from_disk = Diskten sil
+remove_from_library = Kitaplıktan kaldır
+delete_tracks_disk_body =
+    { $count ->
+        [1] “{ $name }” diskten silinecek. Bu işlem geri alınamaz.
+       *[other] { $count } parça diskten silinecek. Bu işlem geri alınamaz.
+    }
+delete_tracks_library_body =
+    { $count ->
+        [1] “{ $name }” kitaplıktan kaldırılacak.
+       *[other] { $count } parça kitaplıktan kaldırılacak.
+    }
+album_delete_disk_body = “{ $name }” ve parçaları diskten silinecek. Bu işlem geri alınamaz.
+album_delete_cache_body = “{ $name }” önbellekten kaldırılacak.
+playlist_delete_local_body = “{ $name }” silinecek. Parçaları kitaplıkta kalır.
+folder_delete_body = “{ $name }” klasörü silinecek. İçindeki çalma listeleri korunur.
+shortcuts_reassign = Bunun yerine burada kullan
+
+# Shared components
+unmute = Sesi aç
+step_down = Azalt
+step_up = Artır
+seek_position = Oynatma konumu
+form_discard_title = Değişiklikler silinsin mi?
+form_discard_body = Kaydedilmemiş değişikliklerin kaybolacak.
+color_invalid = Rengi #rrggbb biçiminde gir.
+remove_cover_body = Mevcut resim kaldırılacak.
+radio_live = Canlı
+radio_connecting = Bağlanıyor…
+radio_no_streams = Bu istasyonun yayını yok
+radio_pin = Seçilenlere ekle
+radio_unpin = Seçilenlerden kaldır
+radio_more_streams = Tüm { $count } yayını göster
+radio_fewer_streams = Daha az yayın göster
+column_move_left = { $column } sütununu sola taşı
+column_move_right = { $column } sütununu sağa taşı
+
+# Pages: home, library, playlists, radio
+reset_home_confirm = Ana sayfadaki tüm bölümler yerlerine geri konsun ve gizlenenler yeniden gösterilsin mi?
+hero_shorter = Öne çıkan albümü kısalt
+hero_taller = Öne çıkan albümü uzat
+for_you_failed = Miksin yüklenemedi
+source_signed_out_discover = Discover'a göz atmak için { $source } hesabına giriş yap.
+server_playlist_detail = Sunucu çalma listesi · { $detail }
+cd_rip_hide = Gizle
+cd_rip_runs_on = Dönüştürme arka planda devam eder.
+no_artists_found = Kitaplığında henüz sanatçı yok
+playlist_tracks_unavailable = Bu parçalar henüz kitaplıkta yok
+playlist_tracks_unavailable_detail = Kitaplık eşitlendikten sonra görünürler.
+playlist_folder_empty = Bu klasör boş
+playlist_folder_empty_detail = Menüsünden bir çalma listesini buraya taşı.
+radio_no_stations = Şu anda kullanılabilir istasyon yok
+radio_showing_top = İlk { $count }
+radio_selected_hidden =
+    { $count ->
+        [1] Aramanın gizlediği { $count } seçili istasyon var
+       *[other] Aramanın gizlediği { $count } seçili istasyon var
+    }
+
+# Pages: settings, onboarding, lyrics, metadata
+settings_locked_count =
+    { $count ->
+        [one] Uygulama dışında sabitlenmiş { $count } ayar var ve burada değiştirilemez.
+       *[other] Uygulama dışında sabitlenmiş { $count } ayar var ve burada değiştirilemez.
+    }
+theme_delete_body = “{ $name }” kalıcı olarak silinecek.
+theme_delete_in_use_body = “{ $name }” kalıcı olarak silinecek ve Kopuz varsayılan temaya geçecek.
+theme_name_required = Kaydetmeden önce temaya bir ad ver.
+theme_contrast_low = Bu arka planda metin okunması zor (kontrast { $ratio }:1, hedef 4,5:1).
+custom_font_overridden = Kullanılmıyor: Arayüz altındaki { $font } yazı tipi bunun yerine geçer.
+reduce_animations_overrides_motion = Bu açık olduğu sürece Arayüz altındaki Hareket ayarı etkisizdir.
+interface_motion_overridden = Görünüm altında Animasyonları azalt açık, bu yüzden hareket kapalı kalır.
+interface_font_overrides_file = Görünüm altında seçilen özel yazı tipi dosyası yerine bu yazı ailesi kullanılır.
+eq_applies_when_on = Bu değişiklikleri duymak için ekolayzeri aç.
+logs_open_failed = Günlükler klasörü açılamadı: { $error }
+logs_export_failed = Günlükler dışa aktarılamadı: { $error }
+logs_exported = Günlükler dışa aktarıldı.
+plugin_remove_body = { $name } Kopuz'dan kaldırılır. Eklediği kaynaklar ve entegrasyonlar çalışmayı durdurur.
+source_delete_body = “{ $name }” ve oturum bilgisi kaldırılır, parçaları kitaplıktan çıkar.
+folder_removed = { $folder } bu kaynaktan kaldırıldı.
+radio_registry_removed = { $url } kaldırıldı.
+radio_registry_enabled = { $url } açık.
+radio_registry_url = Kayıt defteri adresi
+username_required = Kullanıcı adını gir.
+password_required = Parolanı gir.
+music_upload_read_failed = Dosya okunamadı: { $error }
+lyrics_load_failed = Şarkı sözleri yüklenemedi
+lyrics_idle = Bir şarkı çalarken şarkı sözleri burada görünür.
+onboarding_connect_slow = Bu normalden uzun sürüyor. Adresi kontrol et ya da yeniden dene.
+onboarding_skip_hint = Kurulumu Ayarlar, Genel bölümünden yeniden çalıştırabilirsin.
+onboarding_source_removed = { $name } kaldırıldı.
+onboarding_ready_no_source = Müzik eklemeyi istediğin zaman Ayarlar, Kitaplık bölümünden yapabilirsin.
+onboarding_ready_title = Kurulum tamamlandı
+palette_search_failed = Arama yapılamadı
+downloads_status = İndirmeler: { $pending } sırada, { $failed } başarısız
+metadata_batch_progress = { $done } / { $total } kaydediliyor…
+metadata_batch_saved =
+    { $count ->
+        [one] { $count } parça güncellendi.
+       *[other] { $count } parça güncellendi.
+    }
+cover_read_failed = Resim okunamadı: { $error }
+more_options = Diğer seçenekler
+folder_name_required = Klasör adı gerekli
+playlist_link_required = Bir playlist bağlantısı yapıştır
+prompt_answer_required = Bir yanıt gir
+onboarding_connect_slow_no_address = Bu normalden uzun sürüyor. Birazdan tekrar dene.
+listening_show_stats = Dinleme istatistiklerini göster
+listening_hide_stats = Dinleme istatistiklerini gizle
+
+marketplace = Pazar Yeri
+marketplace_themes = Temalar
+marketplace_themes_description = Topluluğun paylaştığı temalara göz at ve yükle.
+marketplace_themes_empty = Henüz topluluk teması yok. Ayarlar içindeki Görünüm bölümünden kendi temanı paylaş.
+marketplace_themes_unreachable = Tema pazar yerine ulaşılamadı: { $error }
+marketplace_theme_apply = Uygula
+marketplace_theme_active = Etkin
+marketplace_theme_open_editor = Tema Düzenleyiciyi Aç
+theme_share_marketplace = Pazar Yerinde Paylaş
+theme_share_author = Yazar
+theme_share_author_placeholder = Adın veya kullanıcı adın
+theme_share_author_required = Yayınlamadan önce bir yazar adı gir.
+theme_share_description = Açıklama
+theme_share_description_placeholder = Kısa açıklama (isteğe bağlı)
+theme_share_publish = Yayınla
+theme_share_published = Tema Pazar Yerinde yayınlandı.
+theme_quick_start = Hızlı Başlangıç
+theme_from_preset = Hazır Temadan Başla
+theme_seed_color = Ana Renk
+theme_generate = Oluştur
+theme_from_image = Görselden
+theme_from_cover = Çalan Parçadan
+theme_image_failed = Bu görselden renkler çıkarılamadı.
+theme_live_preview = Canlı Önizleme
+theme_reset = Sıfırla

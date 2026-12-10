@@ -301,6 +301,7 @@ playlist_name_required = Playlist name is required
 browser_sign_in_needs_host = Browser sign-in needs access to the host. Run the command below and restart kopuz.
 browser_playback_needs_host = Playback runs in a browser on the host, which this Flatpak cannot reach yet. Run the command below and restart kopuz.
 experimental = experimental
+sponsored = sponsored
 copy = Copy
 media_server = Media Server
 saved_servers = Saved Servers
@@ -899,6 +900,7 @@ job_scheduled = Scheduled
 job_done = Finished
 job_stopped = Stopped
 removed_from_queue = Removed "{ $title }" from the queue
+queue_replaced = Queue replaced
 unfavorited_count = Removed { $count } from Favorites
 track_removed_from_playlist = Removed from the playlist
 interface_notifications = Notifications
@@ -1086,6 +1088,19 @@ music_uploaded =
        *[other] Uploaded { $count } files.
     }
 music_upload_too_large = Audio files must be no larger than 500 MiB.
+upload_tags_hint = Title, artist, genre and cover come from each file's tags. A file can be up to 500 MiB.
+upload_drop_hint = Drop audio files here
+upload_choose_files = Choose files
+upload_album_from_tags = From each file's tags
+upload_album_new = New album…
+upload_album_artist_hint = From the first file's tags
+upload_album_too_large = An album can be no larger than 500 MiB in one upload.
+upload_done = Uploaded
+upload_start =
+    { $count ->
+        [one] Upload { $count } file
+       *[other] Upload { $count } files
+    }
 cloud_storage_loading = Loading storage usage…
 
 smb_url_placeholder = smb://nas/Music
@@ -1277,8 +1292,8 @@ removable_listen_help = Switch to this disc and start listening? It stays availa
 removable_later = Not now
 removable_listen = Listen
 removable_temporary = Temporary — until ejected
-discord_presence_upload_cover = Upload local covers for Discord
-discord_presence_upload_cover_help = When a local song has no cover MusicBrainz or iTunes can find, its embedded art is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
+discord_presence_upload_cover = Upload covers Discord can't reach
+discord_presence_upload_cover_help = When a song has no cover MusicBrainz or iTunes can find, its own art (embedded in a local file, or from your Subsonic server) is shrunk and uploaded to Litterbox (or Uguu) for a day so Discord can show it. The image leaves your computer.
 discord_presence_listen_button = Show a "Listen on Kopuz" button
 discord_presence_listen_button_help = For songs from a source anyone can play, such as YouTube Music, your Discord card gets a button that starts the song where you are in it, followed by what you have queued. Friends without Kopuz land on its download page.
 listen_link_playing = Playing the shared song
@@ -1315,6 +1330,7 @@ interface_notifications_track_in_app = In the app
 interface_notifications_track_desktop = Desktop notification
 player_on_other_display = Player on the other display
 import_playlist_link = Import a Spotify playlist link
+listening_day = 24 hours
 listening_week = 7 days
 listening_month = 30 days
 listening_year = Year
@@ -1413,3 +1429,152 @@ hub_key_code_hint = Keep this code somewhere safe. Anyone with it can read your 
 hub_key_copy = Copy
 hub_key_copied = Recovery code copied
 hub_key_needed = Needs encryption key
+
+# Playlist & Sidebar commands
+tracks_removed_from_playlist =
+    { $count ->
+        [one] Removed { $count } track from the playlist
+       *[other] Removed { $count } tracks from the playlist
+    }
+playlist_track_move_up = Move track up in playlist
+playlist_track_move_down = Move track down in playlist
+panel_move_up = Move up in sidebar
+panel_move_down = Move down in sidebar
+panel_reset_order = Reset sidebar order
+panel_order_reset = Sidebar order reset
+switch_to_source = Switch to { $source }
+delete_from_disk = Delete from Disk
+remove_from_library = Remove from Library
+delete_tracks_disk_body =
+    { $count ->
+        [one] “{ $name }” will be deleted from disk. This can't be undone.
+       *[other] { $count } tracks will be deleted from disk. This can't be undone.
+    }
+delete_tracks_library_body =
+    { $count ->
+        [one] “{ $name }” will be removed from your library.
+       *[other] { $count } tracks will be removed from your library.
+    }
+album_delete_disk_body = “{ $name }” and its tracks will be deleted from disk. This can't be undone.
+album_delete_cache_body = “{ $name }” will be removed from the cache.
+playlist_delete_local_body = “{ $name }” will be deleted. Its tracks stay in your library.
+folder_delete_body = The folder “{ $name }” will be deleted. The playlists in it are kept.
+shortcuts_reassign = Use it here instead
+
+# Shared components
+unmute = Unmute
+step_down = Decrease
+step_up = Increase
+seek_position = Playback position
+form_discard_title = Discard your changes?
+form_discard_body = Your unsaved changes will be lost.
+color_invalid = Enter a colour as #rrggbb.
+remove_cover_body = The current picture will be removed.
+radio_live = Live
+radio_connecting = Connecting…
+radio_no_streams = This station has no streams
+radio_pin = Add to Selected
+radio_unpin = Remove from Selected
+radio_more_streams = Show all { $count } streams
+radio_fewer_streams = Show fewer streams
+column_move_left = Move { $column } left
+column_move_right = Move { $column } right
+
+# Pages: home, library, playlists, radio
+reset_home_confirm = Put every Home section back in its place and show the hidden ones again?
+hero_shorter = Make the featured album shorter
+hero_taller = Make the featured album taller
+for_you_failed = Couldn't load your mix
+source_signed_out_discover = Sign in to { $source } to browse Discover.
+server_playlist_detail = Server playlist · { $detail }
+cd_rip_hide = Hide
+cd_rip_runs_on = Ripping continues in the background.
+no_artists_found = No artists in your library yet
+playlist_tracks_unavailable = These tracks aren't in your library yet
+playlist_tracks_unavailable_detail = They appear once the library has synced.
+playlist_folder_empty = This folder is empty
+playlist_folder_empty_detail = Move a playlist here from its menu.
+radio_no_stations = No stations available right now
+radio_showing_top = Top { $count }
+radio_selected_hidden =
+    { $count ->
+        [one] { $count } selected station hidden by your search
+       *[other] { $count } selected stations hidden by your search
+    }
+
+# Pages: settings, onboarding, lyrics, metadata
+settings_locked_count =
+    { $count ->
+        [one] { $count } setting is pinned outside the app and can't be changed here.
+       *[other] { $count } settings are pinned outside the app and can't be changed here.
+    }
+theme_delete_body = “{ $name }” is deleted for good.
+theme_delete_in_use_body = “{ $name }” is deleted for good, and Kopuz switches back to the default theme.
+theme_name_required = Give the theme a name before saving it.
+theme_contrast_low = Text is hard to read on this background (contrast { $ratio }:1, aim for 4.5:1).
+custom_font_overridden = Not in use: the interface font { $font } under Interface takes its place.
+reduce_animations_overrides_motion = While this is on, the Motion setting under Interface has no effect.
+interface_motion_overridden = Reduce Animations is on under Appearance, so motion stays off.
+interface_font_overrides_file = This family is used instead of the custom font file chosen under Appearance.
+eq_applies_when_on = Turn the equalizer on to hear these changes.
+logs_open_failed = Couldn't open the logs folder: { $error }
+logs_export_failed = Couldn't export the logs: { $error }
+logs_exported = Logs exported.
+plugin_remove_body = { $name } is removed from Kopuz. The sources and integrations it added stop working.
+source_delete_body = “{ $name }” and its sign-in are removed, and its tracks leave your library.
+folder_removed = Removed { $folder } from this source.
+radio_registry_removed = Removed { $url }.
+radio_registry_enabled = { $url } is on.
+radio_registry_url = Registry URL
+username_required = Enter your username.
+password_required = Enter your password.
+music_upload_read_failed = Couldn't read that file: { $error }
+lyrics_load_failed = Couldn't load the lyrics
+lyrics_idle = Lyrics show here when a song is playing.
+onboarding_connect_slow = This is taking longer than usual. Check the address, or try again.
+onboarding_skip_hint = You can run setup again from Settings, General.
+onboarding_source_removed = Removed { $name }.
+onboarding_ready_no_source = You can add music any time from Settings, Library.
+onboarding_ready_title = Setup complete
+palette_search_failed = Couldn't search
+downloads_status = Downloads: { $pending } queued, { $failed } failed
+metadata_batch_progress = Saving { $done } of { $total }…
+metadata_batch_saved =
+    { $count ->
+        [one] Updated { $count } track.
+       *[other] Updated { $count } tracks.
+    }
+cover_read_failed = Couldn't read that image: { $error }
+more_options = More options
+folder_name_required = Folder name is required
+playlist_link_required = Paste a playlist link
+prompt_answer_required = Enter an answer
+onboarding_connect_slow_no_address = This is taking longer than usual. Try again in a moment.
+listening_show_stats = Show listening stats
+listening_hide_stats = Hide listening stats
+
+marketplace = Marketplace
+marketplace_themes = Themes
+marketplace_themes_description = Browse and install themes shared by the community.
+marketplace_themes_empty = No community themes listed yet. Share yours from Appearance in Settings.
+marketplace_themes_unreachable = Could not reach the theme marketplace: { $error }
+marketplace_theme_apply = Apply
+marketplace_theme_active = Active
+marketplace_theme_open_editor = Open Theme Editor
+theme_share_marketplace = Share to Marketplace
+theme_share_author = Author
+theme_share_author_placeholder = Your name or handle
+theme_share_author_required = Enter an author name before publishing.
+theme_share_description = Description
+theme_share_description_placeholder = Short description (optional)
+theme_share_publish = Publish
+theme_share_published = Theme published to the Marketplace.
+theme_quick_start = Quick Start
+theme_from_preset = Start from Preset
+theme_seed_color = Seed Color
+theme_generate = Generate
+theme_from_image = From Image
+theme_from_cover = From Playing Track
+theme_image_failed = Could not extract colours from that image.
+theme_live_preview = Live Preview
+theme_reset = Reset

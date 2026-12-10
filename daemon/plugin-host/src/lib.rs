@@ -1,5 +1,5 @@
 //! Runs kopuz plugins: a `kopuz-plugin.toml` manifest plus a component built
-//! against `wit/` in this crate, or a native plugin whose code the host supplies.
+//! against `wit` in kopuz-plugin-sdk crate, or a native plugin whose code the host supplies.
 //! A plugin is a source, opened per signed-in connection, or an integration,
 //! opened once from the fields the person filled in. A component's only ways
 //! out are the `http` and `tcp` imports, checked against its manifest. This
@@ -21,14 +21,15 @@ pub use host::{Decryption, Opener};
 pub use integration::{Integration, Setpoint};
 pub use plugin::{Code, Origin, Plugin};
 pub use registry::{
-    AUDIO_GRANT, Bundled, COMPONENT_FILE, LIBRARY_GRANT, MANIFEST_FILE, PLAYBACK_GRANT, Pending,
-    Registry, STORAGE_GRANT, grants, host_set, listing_grants, plugin_dirs,
+    AUDIO_GRANT, Bundled, COMPONENT_FILE, FOLDERS_GRANT, LIBRARY_GRANT, MANIFEST_FILE,
+    PLAYBACK_GRANT, Pending, Registry, STORAGE_GRANT, grants, host_set, listing_grants,
+    plugin_dirs,
 };
 pub use session::Session;
 
 mod bindings {
     wasmtime::component::bindgen!({
-        path: "wit",
+        path: "../plugins/sdk/wit",
         world: "source-plugin",
         imports: { default: async },
         exports: { default: async },
@@ -38,7 +39,7 @@ mod bindings {
 // Its imports are the source world's, so one host implementation serves both.
 mod integration_bindings {
     wasmtime::component::bindgen!({
-        path: "wit",
+        path: "../plugins/sdk/wit",
         world: "integration-plugin",
         imports: { default: async },
         exports: { default: async },
@@ -48,6 +49,7 @@ mod integration_bindings {
             "kopuz:plugin/http": crate::bindings::kopuz::plugin::http,
             "kopuz:plugin/log": crate::bindings::kopuz::plugin::log,
             "kopuz:plugin/tcp": crate::bindings::kopuz::plugin::tcp,
+            "kopuz:plugin/browser": crate::bindings::kopuz::plugin::browser,
         },
     });
 }

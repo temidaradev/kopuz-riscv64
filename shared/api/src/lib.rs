@@ -26,7 +26,10 @@ pub mod schema;
 mod sources;
 mod updates;
 
-pub use sources::{MAX_MUSIC_UPLOAD_BYTES, StorageQuota, TrackUpload};
+pub use sources::{
+    AlbumUpload, MAX_MUSIC_UPLOAD_BYTES, StorageQuota, TrackUpload, UploadAlbum, UploadFile,
+    UploadTargets,
+};
 
 pub use artwork::{ArtworkData, ArtworkRef, ArtworkRequest, ArtworkTarget};
 pub use catalog::{
@@ -50,10 +53,11 @@ pub use jobs::{
 };
 pub use library::{
     AlbumInfo, AlbumPage, AlbumQuery, ArtistCredit, ArtistDetail, ArtistInfo, ArtistInfoView,
-    ArtistPage, ArtistQuery, DEFAULT_PAGE_LIMIT, DayPlays, ListeningStats, LyricChunkView,
-    LyricLineView, LyricsView, Page, Ranked, RankedTrack, SearchRequest, SearchResults,
-    SearchSuggestion, SimilarArtist, StatsView, TrackCounterpart, TrackFilter, TrackInfo,
-    TrackPage, TrackSort, TrackVersion, total_duration_secs,
+    ArtistPage, ArtistQuery, DEFAULT_PAGE_LIMIT, DayPlays, LetterOffset, ListeningStats,
+    LyricChunkView, LyricLineView, LyricsView, Page, Ranked, RankedTrack, SearchRequest,
+    SearchResults, SearchSuggestion, SimilarArtist, StatsView, TrackCounterpart, TrackFilter,
+    TrackInfo, TrackPage, TrackSort, TrackVersion, jump_letter, letter_offsets,
+    total_duration_secs,
 };
 pub use mutations::{ArtworkChange, ArtworkUpload, TrackMetadataPatch};
 pub use player::{
@@ -66,9 +70,9 @@ pub use playlists::{
     PlaylistInfo, PlaylistPrivacy, PlaylistReorder,
 };
 pub use plugins::{
-    AUDIO_GRANT, ActionPlace, ActionTarget, LIBRARY_GRANT, PLAYBACK_GRANT, PanelBlock, PanelPlace,
-    PanelTarget, PluginAction, PluginCatalog, PluginInfo, PluginOrigin, PluginPanel, PluginUpdate,
-    STORAGE_GRANT,
+    AUDIO_GRANT, ActionPlace, ActionTarget, CommunityTheme, FOLDERS_GRANT, LIBRARY_GRANT,
+    PLAYBACK_GRANT, PanelBlock, PanelPlace, PanelTarget, PluginAction, PluginCatalog, PluginInfo,
+    PluginOrigin, PluginPanel, PluginUpdate, STORAGE_GRANT, ThemeCatalog, ThemeSubmission,
 };
 pub use prefs::{
     FrontendPref, MAX_PREF_ENTRIES_PER_CALL, MAX_PREF_FRONTEND_BYTES, MAX_PREF_KEY_BYTES,
@@ -248,6 +252,12 @@ pub trait LibraryApi: Send + Sync {
 
     /// A window of the artists `query` selects; `total` counts the whole filtered set.
     async fn artists(&self, query: ArtistQuery, page: Page) -> Result<ArtistPage, ApiError>;
+
+    /// The first index of each jump letter in `query`'s order; empty unless titles lead the order.
+    async fn album_letters(&self, query: AlbumQuery) -> Result<Vec<LetterOffset>, ApiError>;
+
+    /// The first index of each jump letter in `query`'s order; empty unless names lead the order.
+    async fn artist_letters(&self, query: ArtistQuery) -> Result<Vec<LetterOffset>, ApiError>;
 
     async fn artist_tracks(&self, artist: String, page: Page) -> Result<TrackPage, ApiError>;
 
@@ -535,6 +545,11 @@ pub trait SourceApi: Send + Sync {
     /// Upload one audio file. Refresh the library after a batch has finished.
     async fn upload_track(&self, upload: TrackUpload) -> Result<(), ApiError>;
 
+    /// Upload several files as one new album, where [`UploadTargets::new_albums`] says so.
+    async fn upload_album(&self, upload: AlbumUpload) -> Result<(), ApiError>;
+
+    async fn upload_targets(&self, id: String) -> Result<UploadTargets, ApiError>;
+
     async fn sources(&self) -> Result<Vec<SourceInfo>, ApiError>;
 
     /// Every service this daemon can be pointed at, each with the form that
@@ -780,6 +795,16 @@ pub trait PluginApi: Send + Sync {
         target: ActionTarget,
         input: Option<String>,
     ) -> Result<Option<String>, ApiError>;
+
+    /// Community themes offered by the marketplace. An unreachable index
+    /// returns an empty list with `marketplace_error` set.
+    async fn community_themes(&self) -> Result<ThemeCatalog, ApiError>;
+
+    /// Publish a custom theme from the in-app editor to the community marketplace.
+    async fn submit_community_theme(
+        &self,
+        submission: ThemeSubmission,
+    ) -> Result<CommunityTheme, ApiError>;
 
     /// The sections the integration plugins turned on fill, in the order
     /// their manifests list them. Changes with `Table::Plugins`.

@@ -7,7 +7,7 @@
 #[doc(hidden)]
 pub mod bindings {
     wit_bindgen::generate!({
-        path: "../../plugin-host/wit",
+        path: "wit",
         world: "integration-plugin",
         pub_export_macro: true,
         export_macro_name: "__export_integration_plugin",
@@ -18,6 +18,7 @@ pub mod bindings {
             "kopuz:plugin/http@0.2.0": crate::bindings::kopuz::plugin::http,
             "kopuz:plugin/log@0.2.0": crate::bindings::kopuz::plugin::log,
             "kopuz:plugin/tcp@0.2.0": crate::bindings::kopuz::plugin::tcp,
+            "kopuz:plugin/browser@0.2.0": crate::bindings::kopuz::plugin::browser,
         },
     });
 }

@@ -414,6 +414,8 @@ pub struct CatalogPageEntry {
     pub id: String,
     pub label: &'static str,
     pub icon: &'static str,
+    /// Discover's landing previews this page as a row.
+    pub landing: bool,
 }
 
 /// `label` is a translation key.
@@ -580,6 +582,27 @@ pub struct StorageQuota {
     pub used_bytes: u64,
     pub quota_bytes: u64,
     pub remaining_bytes: u64,
+}
+
+/// An album on the source that an upload can join.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UploadAlbum {
+    pub id: String,
+    pub title: String,
+    pub artist: Option<String>,
+}
+
+/// Where an upload can go.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct UploadTargets {
+    pub albums: Vec<UploadAlbum>,
+    /// Whether [`super::MediaSource::upload_album`] is supported.
+    pub new_albums: bool,
+}
+
+pub struct UploadFile {
+    pub filename: String,
+    pub content: Vec<u8>,
 }
 
 pub struct RemotePlayQueue {

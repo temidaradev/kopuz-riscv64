@@ -224,6 +224,13 @@ pub async fn assemble(args: &CoreArgs) -> Result<Core, Box<dyn std::error::Error
         library.clone(),
         session.sources_watch(),
     );
+    let artwork = crate::ArtworkService::new(
+        database.clone(),
+        session.clone(),
+        config::flavor::project_dirs()
+            .map(|dirs| dirs.cache_dir().join("artwork"))
+            .unwrap_or_else(|| std::env::temp_dir().join("kopuz-artwork")),
+    );
     crate::integrations::spawn_youtube_reporter(
         &session,
         database.clone(),
@@ -236,6 +243,7 @@ pub async fn assemble(args: &CoreArgs) -> Result<Core, Box<dyn std::error::Error
         session.settings_watch(),
         session.sources_watch(),
         presence_pause.watch(),
+        artwork.clone(),
     );
     let radio_service = crate::RadioService::new(
         database.clone(),
@@ -279,13 +287,6 @@ pub async fn assemble(args: &CoreArgs) -> Result<Core, Box<dyn std::error::Error
                 .await;
         });
     }
-    let artwork = crate::ArtworkService::new(
-        database.clone(),
-        session.clone(),
-        config::flavor::project_dirs()
-            .map(|dirs| dirs.cache_dir().join("artwork"))
-            .unwrap_or_else(|| std::env::temp_dir().join("kopuz-artwork")),
-    );
     downloads.attach_artwork(artwork.clone());
     let mutations = crate::MutationService::new(
         database.clone(),
@@ -300,6 +301,8 @@ pub async fn assemble(args: &CoreArgs) -> Result<Core, Box<dyn std::error::Error
         config_service.clone(),
         sources,
     );
+    favorites.attach_sources(&sources);
+    playlists.attach_sources(&sources);
     sources.spawn_credential_upkeep();
     sources.watch_removable();
     sources.watch_active(session.sources_watch());
@@ -367,6 +370,7 @@ pub async fn assemble(args: &CoreArgs) -> Result<Core, Box<dyn std::error::Error
         session.clone(),
         library.clone(),
         catalog.clone(),
+        hub_remote.clone(),
     );
     let integrations =
         crate::IntegrationService::new(config_service_for_api, credentials, presence_pause);
@@ -385,7 +389,7 @@ pub async fn assemble(args: &CoreArgs) -> Result<Core, Box<dyn std::error::Error
             .with_catalog(catalog)
             .with_radio(radio_service)
             .with_mutations(mutations)
-            .with_sources(sources.clone())
+            .with_sources(sources)
             .with_downloader(downloader)
             .with_spotify(spotify)
             .with_external_controller(config::MusicService::Jellyfin, jellyfin_remote)
