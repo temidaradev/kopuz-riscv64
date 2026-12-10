@@ -38,15 +38,15 @@ jobs:
       - name: Check flake.lock pins the apps at their submodule commits
         run: scripts/flake-apps.sh check
 
-      # The comparison needs a master to read; a shallow checkout carries none.
-      - name: Fetch master for the wire comparison
-        run: git fetch --depth=1 origin master
+      # The comparison needs the default branch to read; a shallow checkout carries none.
+      - name: Fetch the default branch for the wire comparison
+        run: git fetch --depth=1 origin ${{ github.event.repository.default_branch }}
 
       - name: Test the proto number check
         run: nix shell nixpkgs#nushell --command nu scripts/check_proto_numbers.nu test
 
       - name: Check no proto number changed meaning
-        run: nix shell nixpkgs#nushell --command nu scripts/check_proto_numbers.nu
+        run: nix shell nixpkgs#nushell --command nu scripts/check_proto_numbers.nu --base origin/${{ github.event.repository.default_branch }}
 
   # Both apps, built against this checkout: a change here that breaks one fails before it merges.
   apps:
@@ -147,8 +147,9 @@ jobs:
         shell: bash
         run: cargo clippy --workspace --all-targets ${{ matrix.mode == 'release' && '--release' || '' }} -- -D warnings
 
+  # Pushes to the kopuz Cachix, whose secrets only the upstream repo holds.
   push-build:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.repository == 'Kopuz-org/kopuz'
     strategy:
       matrix:
         include:

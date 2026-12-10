@@ -22,6 +22,7 @@ jobs:
 
   tag:
     needs: sync
+    if: github.repository == 'Kopuz-org/kopuz'
     runs-on: ubuntu-latest
 
     steps:

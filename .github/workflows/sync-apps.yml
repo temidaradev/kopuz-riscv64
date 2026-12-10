@@ -16,7 +16,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Moves and pushes the upstream master; a fork has neither.
   sync:
+    if: github.repository == 'Kopuz-org/kopuz'
     runs-on: ubuntu-22.04
     env:
       SQLX_OFFLINE: "true"
