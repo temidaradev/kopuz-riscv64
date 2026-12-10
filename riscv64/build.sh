@@ -34,12 +34,11 @@ cd "$ROOT"
 rustup target add $T >/dev/null 2>&1 || true
 cargo zigbuild --release --target $T.2.36 -p kopuz-kopuzd -p kopuz-ctl "$@"
 
-# The GPUI app is the apps/kopuz submodule, a workspace of its own: build it against this checkout
-# (use-kopuz.sh writes its gitignored .cargo/config.toml) with the PowerVR-patched renderer from riscv64/vendor.
+# The GPUI app is apps/kopuz, a workspace of its own that already names this checkout's crates by path;
+# build it with the PowerVR-patched renderer from riscv64/vendor.
 cd "$ROOT/apps/kopuz"
-# Pointing the contract crates at this checkout rewrites the submodule's lockfile; put it back afterwards.
+# The patch rewrites the app's lockfile; put it back afterwards.
 cp Cargo.lock "$TOOLS/app.Cargo.lock"
 trap 'cp "$TOOLS/app.Cargo.lock" "$ROOT/apps/kopuz/Cargo.lock"' EXIT
-scripts/use-kopuz.sh "$ROOT"
-printf '\n[patch.crates-io]\ngpui-pre-wgpu = { path = "%s" }\n' "$HERE/vendor/gpui-pre-wgpu" >> .cargo/config.toml
-cargo zigbuild --release --target $T.2.36 -p kopuz "$@"
+cargo zigbuild --release --target $T.2.36 -p kopuz \
+  --config "patch.crates-io.gpui-pre-wgpu.path=\"$HERE/vendor/gpui-pre-wgpu\"" "$@"

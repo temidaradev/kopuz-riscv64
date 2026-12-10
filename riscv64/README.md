@@ -16,9 +16,9 @@ riscv64/build.sh
 ```
 
 `build.sh` builds `kopuzd` and `kopuzctl` from this workspace, then the app
-from the `apps/kopuz` submodule against this checkout, with the patched
-renderer from `riscv64/vendor/` (through the submodule's gitignored
-`.cargo/config.toml`, so the submodule itself is left unchanged).
+from `apps/kopuz` (its own workspace, on this checkout's crates by path),
+with the patched renderer from `riscv64/vendor/` passed as a `--config`
+patch, so no file in the app is left changed.
 
 Binaries land in `target/riscv64gc-unknown-linux-gnu/release/`. Install all
 three binaries side by side, since the app spawns `kopuzd` from its own
